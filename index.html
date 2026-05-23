@@ -100,12 +100,25 @@
     .loc-check-label input { width: 12px; height: 12px; accent-color: var(--teal); flex-shrink: 0; }
     .loc-check-label:has(input:checked) { border-color: var(--teal); color: var(--text); background: var(--teal-light); }
     .visit-fields-row { display: flex; gap: 10px; }
+    .visit-fields-row > div {
+        min-width: 0;
+      }
 
+      input[type="date"] {
+        min-width: 0;
+      }
     
     @media (max-width: 520px) {
       .visit-fields-row {
         flex-direction: column;
         gap: 0;
+      }
+    }
+
+    @media (max-width: 520px) {
+      input[type="date"] {
+        font-size: 14px;
+        padding: 8px 10px;
       }
     }
   </style>
@@ -564,8 +577,7 @@
     list.innerHTML = [...visits].reverse().map(v => {
       const d = new Date(v.date+'T12:00:00');
       const ds = d.toLocaleDateString('en-CA',{month:'short',day:'numeric'});
-      const companions = ['Eva', ...(Array.isArray(v.with) ? v.with : [])].join(', ');
-      return `<div class="visit-row">
+      const companions = (Array.isArray(v.with) ? v.with : []).join(', ');      return `<div class="visit-row">
         <div><div class="visit-loc">${v.location}</div><div class="visit-meta">${ds} · ${companions}</div></div>
         <div class="visit-actions">
           <button class="btn-action del" onclick="deleteVisit('${v.date}')"><i class="ti ti-trash"></i></button>
@@ -671,8 +683,7 @@
       dots.forEach(d=>{if(Math.sqrt((mx-d.x)**2+(my-d.y)**2)<=d.r+3)hit=d;});
       if(hit){
         const ds=new Date(hit.date+'T12:00:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'});
-        const pals = ['Eva', ...hit.companions].join(', ');
-        tip.innerHTML=`<strong style="color:${LOC_COLORS[hit.location]||textColor}">${hit.location}</strong><br>${ds}<br>${pals}`;
+        const pals = hit.companions.join(', ');        tip.innerHTML=`<strong style="color:${LOC_COLORS[hit.location]||textColor}">${hit.location}</strong><br>${ds}<br>${pals}`;
         tip.style.display='block';
         const bRect=bubbleWrap.getBoundingClientRect();
         tip.style.left=((hit.x/W*rect.width)+(rect.left-bRect.left)+10)+'px';

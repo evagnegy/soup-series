@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>eva's soup series '26</title>
+  <title>soup series '26</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3"></script>
@@ -95,16 +95,25 @@
     .modal-row .btn { margin-top: 0; }
     .collapsible-header { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; background: transparent; border: none; cursor: pointer; text-align: left; }
     .collapsible-header:hover { background: var(--surface2); border-radius: var(--radius); }
-    .loc-checks { display: flex; gap: 6px; margin-top: 4px; }
-    .loc-check-label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 2px; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); cursor: pointer; font-size: 12px; color: var(--text2); user-select: none; text-align: center; white-space: nowrap; }
+    .loc-checks { display: grid; gap: 6px; margin-top: 4px; grid-template-columns: repeat(4, 1fr); }
+    .loc-check-label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 2px; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); cursor: pointer; font-size: 12px; color: var(--text2); user-select: none; text-align: center; min-width: 0; margin: 0;}
     .loc-check-label input { width: 12px; height: 12px; accent-color: var(--teal); flex-shrink: 0; }
     .loc-check-label:has(input:checked) { border-color: var(--teal); color: var(--text); background: var(--teal-light); }
+    .visit-fields-row { display: flex; gap: 10px; }
+
+    
+    @media (max-width: 520px) {
+      .visit-fields-row {
+        flex-direction: column;
+        gap: 0;
+      }
+    }
   </style>
 </head>
 <body>
 
-<h2 class="sr-only">eva's soup series '26</h2>
-<header><h1>eva's soup series '26</h1></header>
+<h2 class="sr-only">soup series '26</h2>
+<header><h1>soup series '26</h1></header>
 
 <!-- ADD A VISIT (collapsible) -->
 <div class="card" style="padding:0;overflow:hidden;">
@@ -116,7 +125,7 @@
     </span>
   </button>
   <div id="addVisitBody" style="display:none;padding:0 1.25rem 1rem;">
-    <div style="display:flex;gap:10px;">
+    <div class="visit-fields-row">
       <div style="flex:1;min-width:0;">
         <label for="vdate" style="margin-top:0;">Date</label>
         <input type="date" id="vdate" min="2026-01-01" max="2026-12-31">
@@ -167,8 +176,8 @@
       <label class="loc-check-label"><input type="checkbox" value="Kerrisdale"> Kerrisdale</label>
       <label class="loc-check-label"><input type="checkbox" value="Robson"> Robson</label>
     </div>
-    <label for="rmsg">Message <span style="color:var(--text3);font-size:11px;">(optional)</span></label>
-    <textarea id="rmsg" placeholder="anything else…"></textarea>
+    <label for="rmsg">message <span style="color:var(--text3);font-size:11px;">(optional)</span></label>
+    <textarea id="rmsg" placeholder="anything else"></textarea>
     <button class="btn btn-primary" onclick="submitRequest()" id="requestBtn">request soup</button>
   </div>
 </div>
@@ -555,7 +564,7 @@
     list.innerHTML = [...visits].reverse().map(v => {
       const d = new Date(v.date+'T12:00:00');
       const ds = d.toLocaleDateString('en-CA',{month:'short',day:'numeric'});
-      const companions = Array.isArray(v.with) && v.with.length > 0 ? v.with.join(', ') : 'solo';
+      const companions = ['Eva', ...(Array.isArray(v.with) ? v.with : [])].join(', ');
       return `<div class="visit-row">
         <div><div class="visit-loc">${v.location}</div><div class="visit-meta">${ds} · ${companions}</div></div>
         <div class="visit-actions">
@@ -662,7 +671,7 @@
       dots.forEach(d=>{if(Math.sqrt((mx-d.x)**2+(my-d.y)**2)<=d.r+3)hit=d;});
       if(hit){
         const ds=new Date(hit.date+'T12:00:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'});
-        const pals = hit.companions.length > 0 ? hit.companions.join(', ') : 'solo';
+        const pals = ['Eva', ...hit.companions].join(', ');
         tip.innerHTML=`<strong style="color:${LOC_COLORS[hit.location]||textColor}">${hit.location}</strong><br>${ds}<br>${pals}`;
         tip.style.display='block';
         const bRect=bubbleWrap.getBoundingClientRect();

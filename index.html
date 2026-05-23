@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>eva's soup series '26</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f5f4f0; --surface: #ffffff; --surface2: #f0eeea;
+      --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.18);
+      --text: #1a1a18; --text2: #5f5e5a; --text3: #9a9890;
+      --teal: #0f6e56; --teal-light: #e1f5ee;
+      --amber: #BA7517; --amber-light: #faeeda;
+      --radius: 12px; --radius-sm: 8px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1a1a18; --surface: #242422; --surface2: #2e2e2b;
+        --border: rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.15);
+        --text: #f0eeea; --text2: #b4b2a9; --text3: #6b6a63;
+        --teal: #5dcaa5; --teal-light: #04342c;
+        --amber: #FAC775; --amber-light: #412402;
+      }
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); padding: 1rem; max-width: 640px; margin: 0 auto; min-height: 100vh; }
+    header { margin-bottom: 1.5rem; padding-top: 0.5rem; }
+    h1 { font-size: 24px; font-weight: 600; margin-bottom: 2px; }
+    .card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+    .sec-title { font-size: 15px; font-weight: 500; margin-bottom: 0.85rem; }
+    label { font-size: 13px; color: var(--text2); display: block; margin-bottom: 4px; margin-top: 12px; }
+    label:first-of-type { margin-top: 0; }
+    input[type="text"], input[type="date"], input[type="password"], textarea, select {
+      width: 100%; padding: 9px 12px; border: 0.5px solid var(--border2);
+      border-radius: var(--radius-sm); background: var(--surface2); color: var(--text);
+      font-size: 15px; outline: none; transition: border-color 0.15s; font-family: inherit;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(15,110,86,0.12); }
+    textarea { resize: vertical; min-height: 70px; }
+    .companions-layout { display: flex; gap: 12px; align-items: flex-start; margin-top: 4px; }
+    .checkboxes-stack { display: flex; flex-direction: column; gap: 0px; flex-shrink: 0; }
+    .checkbox-pill { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 6px; cursor: pointer; user-select: none; white-space: nowrap; margin-top: -4px; }
+    .checkbox-pill:first-child { margin-top: 0; }
+    .checkbox-pill input[type="checkbox"] { width: 13px; height: 13px; accent-color: var(--teal); cursor: pointer; flex-shrink: 0; }
+    .checkbox-pill span { font-size: 13px; color: var(--text2); }
+    .others-col { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+    .extra-person-row { display: flex; gap: 6px; align-items: center; }
+    .extra-person-row input { margin: 0; flex: 1; min-width: 0; }
+    .btn-icon { width: 32px; height: 32px; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); background: transparent; color: var(--text2); font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.15s; }
+    .btn-icon:hover { background: var(--surface2); color: #e24b4a; }
+    .btn-add-person { background: transparent; border: 0.5px dashed var(--border2); border-radius: var(--radius-sm); color: var(--text3); font-size: 12px; padding: 5px 10px; cursor: pointer; width: 100%; text-align: left; transition: background 0.15s; }
+    .btn-add-person:hover { background: var(--surface2); color: var(--text2); }
+    .btn { width: 100%; margin-top: 14px; padding: 10px; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); background: transparent; color: var(--text); font-size: 15px; cursor: pointer; transition: background 0.15s; }
+    .btn:hover { background: var(--surface2); }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn-primary:hover { background: #0a5540; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 1rem; }
+    .stat { background: var(--surface2); border-radius: var(--radius-sm); padding: 0.75rem 1rem; }
+    .stat-label { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+    .stat-val { font-size: 20px; font-weight: 500; }
+    .stat-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+    .visit-list { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; }
+    .visit-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; background: var(--surface2); border-radius: var(--radius-sm); gap: 8px; }
+    .visit-loc { font-size: 14px; font-weight: 500; }
+    .visit-meta { font-size: 12px; color: var(--text2); margin-top: 2px; }
+    .visit-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .btn-action { padding: 5px 9px; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); background: transparent; color: var(--text3); font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: background 0.15s; }
+    .btn-action:hover { background: var(--surface); }
+    .btn-action.del:hover { color: #e24b4a; }
+    .btn-action.accept { color: var(--teal); border-color: var(--teal); }
+    .btn-action.accept:hover { background: var(--teal-light); }
+    .empty { color: var(--text3); font-size: 14px; text-align: center; padding: 2rem 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+    .toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 8px 16px; border-radius: 99px; font-size: 13px; opacity: 0; transition: opacity 0.2s; pointer-events: none; white-space: nowrap; z-index: 200; }
+    .toast.show { opacity: 1; }
+    .request-card { background: var(--surface2); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .request-name { font-size: 14px; font-weight: 500; }
+    .request-meta { font-size: 12px; color: var(--text2); margin-top: 3px; line-height: 1.5; }
+    .request-msg { font-size: 12px; color: var(--text3); margin-top: 4px; font-style: italic; }
+    .request-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .future-card { background: var(--amber-light); border: 0.5px solid var(--amber); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .future-loc { font-size: 14px; font-weight: 500; color: var(--amber); }
+    .future-meta { font-size: 12px; color: var(--text2); margin-top: 3px; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-overlay.open { display: flex; }
+    .modal-box { background: var(--surface); border-radius: var(--radius); padding: 1.25rem; width: 100%; max-width: 380px; border: 0.5px solid var(--border); }
+    .modal-title { font-size: 16px; font-weight: 500; margin-bottom: 1rem; }
+    .modal-row { display: flex; gap: 8px; margin-top: 10px; }
+    .modal-row .btn { margin-top: 0; }
+    .collapsible-header { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; background: transparent; border: none; cursor: pointer; text-align: left; }
+    .collapsible-header:hover { background: var(--surface2); border-radius: var(--radius); }
+    .loc-checks { display: flex; gap: 6px; margin-top: 4px; }
+    .loc-check-label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 2px; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); cursor: pointer; font-size: 12px; color: var(--text2); user-select: none; text-align: center; white-space: nowrap; }
+    .loc-check-label input { width: 12px; height: 12px; accent-color: var(--teal); flex-shrink: 0; }
+    .loc-check-label:has(input:checked) { border-color: var(--teal); color: var(--text); background: var(--teal-light); }
+  </style>
+</head>
+<body>
+
+<h2 class="sr-only">eva's soup series '26</h2>
+<header><h1>eva's soup series '26</h1></header>
+
+<!-- ADD A VISIT (collapsible) -->
+<div class="card" style="padding:0;overflow:hidden;">
+  <button class="collapsible-header" onclick="toggleSection('addVisitBody','addVisitChevron','addVisitLabel')">
+    <span style="font-size:15px;font-weight:500;">log a visit</span>
+    <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);">
+      <span id="addVisitLabel">show</span>
+      <i class="ti ti-chevron-down" id="addVisitChevron" style="font-size:14px;transition:transform 0.2s;"></i>
+    </span>
+  </button>
+  <div id="addVisitBody" style="display:none;padding:0 1.25rem 1rem;">
+    <div style="display:flex;gap:10px;">
+      <div style="flex:1;min-width:0;">
+        <label for="vdate" style="margin-top:0;">Date</label>
+        <input type="date" id="vdate" min="2026-01-01" max="2026-12-31">
+      </div>
+      <div style="flex:1;min-width:0;">
+        <label for="vloc" style="margin-top:0;">Location</label>
+        <select id="vloc">
+          <option value="" disabled>location…</option>
+          <option value="Kerrisdale">Kerrisdale</option>
+          <option value="West 4th" selected>West 4th</option>
+          <option value="North Van">North Van</option>
+          <option value="Robson">Robson</option>
+        </select>
+      </div>
+    </div>
+    <label style="margin-top:16px;">soup pals?</label>
+    <div class="companions-layout" style="margin-top:6px;">
+      <div class="checkboxes-stack">
+        <label class="checkbox-pill"><input type="checkbox" id="chkThoby" checked><span>Thoby</span></label>
+      </div>
+      <div class="others-col">
+        <div id="extraPeople"></div>
+        <button class="btn-add-person" onclick="addPersonField()">+ add others</button>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="submitVisit()" id="submitBtn">+ add visit</button>
+  </div>
+</div>
+
+<!-- REQUEST FORM (collapsible) -->
+<div class="card" style="padding:0;overflow:hidden;">
+  <button class="collapsible-header" onclick="toggleSection('requestBody','requestChevron','requestLabel')">
+    <span style="font-size:15px;font-weight:500;">request soup</span>
+    <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);">
+      <span id="requestLabel">show</span>
+      <i class="ti ti-chevron-down" id="requestChevron" style="font-size:14px;transition:transform 0.2s;"></i>
+    </span>
+  </button>
+  <div id="requestBody" style="display:none;padding:0 1.25rem 1rem;">
+    <label for="rname" style="margin-top:0;">soup requester</label>
+    <input type="text" id="rname" placeholder="(ur name)">
+    <label>preferred date(s)</label>
+    <input type="text" id="rdates" placeholder="when ya tryna go ??">
+    <label>preferred location(s)</label>
+    <div class="loc-checks">
+      <label class="loc-check-label"><input type="checkbox" value="West 4th"> West 4th</label>
+      <label class="loc-check-label"><input type="checkbox" value="North Van"> North Van</label>
+      <label class="loc-check-label"><input type="checkbox" value="Kerrisdale"> Kerrisdale</label>
+      <label class="loc-check-label"><input type="checkbox" value="Robson"> Robson</label>
+    </div>
+    <label for="rmsg">Message <span style="color:var(--text3);font-size:11px;">(optional)</span></label>
+    <textarea id="rmsg" placeholder="anything else…"></textarea>
+    <button class="btn btn-primary" onclick="submitRequest()" id="requestBtn">request soup</button>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-grid">
+  <div class="stat"><div class="stat-label">total visits</div><div class="stat-val" id="sTotalV">—</div></div>
+  <div class="stat"><div class="stat-label">bowls/week (bpw)</div><div class="stat-val" id="sBpW">—</div></div>
+  <div class="stat"><div class="stat-label">most visited</div><div class="stat-val" id="sFaveLoc" style="font-size:14px">—</div><div class="stat-sub" id="sFaveLocN"></div></div>
+  <div class="stat"><div class="stat-label">#1 soup pal</div><div class="stat-val" id="sFavePerson" style="font-size:14px">—</div><div class="stat-sub" id="sFavePersonN"></div></div>
+</div>
+
+<!-- CHARTS -->
+<div class="card">
+  <p class="sec-title">soups had</p>
+  <div id="bubbleWrap" style="position:relative;width:100%;height:110px;"></div>
+</div>
+<div class="card">
+  <p class="sec-title">place</p>
+  <div style="position:relative;width:100%;height:200px;">
+    <canvas id="locChart" role="img" aria-label="Stacked bar chart of visits by location per month">No data.</canvas>
+  </div>
+</div>
+<div class="card">
+  <p class="sec-title">friends</p>
+  <div id="stripWrap" style="overflow-x:auto;padding-top:4px;"></div>
+</div>
+
+<!-- OPEN REQUESTS -->
+<div id="requestsCard" style="display:none;">
+  <div class="card" style="padding:0;overflow:hidden;">
+    <button class="collapsible-header" onclick="toggleSection('requestListBody','requestsChevron','requestsLabel')">
+      <span style="font-size:15px;font-weight:500;">open requests</span>
+      <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);">
+        <span id="requestsLabel">show</span>
+        <i class="ti ti-chevron-down" id="requestsChevron" style="font-size:14px;transition:transform 0.2s;"></i>
+      </span>
+    </button>
+    <div id="requestListBody" style="display:none;padding:0 1.25rem 1rem;">
+      <div id="requestList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- UPCOMING -->
+<div id="futureCard" style="display:none;">
+  <div class="card" style="padding:0;overflow:hidden;">
+    <button class="collapsible-header" onclick="toggleSection('futureListBody','futureChevron','futureLabel')">
+      <span style="font-size:15px;font-weight:500;">upcoming soup</span>
+      <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);">
+        <span id="futureLabel">show</span>
+        <i class="ti ti-chevron-down" id="futureChevron" style="font-size:14px;transition:transform 0.2s;"></i>
+      </span>
+    </button>
+    <div id="futureListBody" style="display:none;padding:0 1.25rem 1rem;">
+      <div id="futureList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAST VISITS -->
+<div class="card" style="padding:0;overflow:hidden;">
+  <button class="collapsible-header" onclick="toggleSection('visitSection','visitChevron','visitToggleLabel')">
+    <span style="font-size:15px;font-weight:500;">past visits</span>
+    <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);">
+      <span id="visitToggleLabel">show</span>
+      <i class="ti ti-chevron-down" id="visitChevron" style="font-size:14px;transition:transform 0.2s;"></i>
+    </span>
+  </button>
+  <div id="visitSection" style="display:none;padding:0 1.25rem 1rem;">
+    <div class="visit-list" id="visitList"><p class="empty">loading…</p></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ACCEPT MODAL -->
+<div class="modal-overlay" id="acceptModal">
+  <div class="modal-box">
+    <p class="modal-title">confirm visit</p>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:12px;">Set the confirmed date and location for this visit.</p>
+    <label for="confirmDate" style="margin-top:0;">Confirmed date</label>
+    <input type="date" id="confirmDate" min="2026-01-01" max="2026-12-31">
+    <label for="confirmLoc">Confirmed location</label>
+    <select id="confirmLoc">
+      <option value="West 4th">West 4th</option>
+      <option value="North Van">North Van</option>
+      <option value="Kerrisdale">Kerrisdale</option>
+      <option value="Robson">Robson</option>
+    </select>
+    <div class="modal-row">
+      <button class="btn btn-primary" onclick="confirmAccept()">confirm</button>
+      <button class="btn" onclick="closeModal()">cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- PASSWORD MODAL -->
+<div class="modal-overlay" id="pwModal">
+  <div class="modal-box">
+    <label for="pwInput" style="margin-top:0;">Password</label>
+    <input type="password" id="pwInput" placeholder="enter password" onkeydown="if(event.key==='Enter')checkPassword()">
+    <div class="modal-row">
+      <button class="btn btn-primary" onclick="checkPassword()">enter</button>
+      <button class="btn" onclick="closePwModal()">cancel</button>
+    </div>
+    <p id="pwError" style="font-size:12px;color:#e24b4a;margin-top:8px;display:none;">incorrect password</p>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://zfvtospevmrbrcudxxvg.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpmdnRvc3Bldm1yYnJjdWR4eHZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1NDM2MDAsImV4cCI6MjA5NTExOTYwMH0.54IObnaiKIo300im4aj8gRZiNohwIGhnbh8WxCwDUdU';
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let visits = [], requests = [], locChart = null;
+  let evaUnlocked = false;
+  let pendingAcceptId = null, pendingDeleteId = null;
+  let pendingConfirmDate = null, pendingConfirmLocation = null;
+  let pendingRequestDeleteId = null, pendingFutureDeleteId = null;
+  let pendingVisit = null;
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2500);
+  }
+
+  function toggleSection(bodyId, chevronId, labelId) {
+    const body = document.getElementById(bodyId);
+    const chevron = document.getElementById(chevronId);
+    const label = document.getElementById(labelId);
+    const open = body.style.display === 'none';
+    body.style.display = open ? 'block' : 'none';
+    if (chevron) chevron.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+    if (label) label.textContent = open ? 'hide' : 'show';
+  }
+
+
+  function addPersonField(value) {
+    const wrap = document.getElementById('extraPeople');
+    const row = document.createElement('div');
+    row.className = 'extra-person-row';
+    row.style.marginBottom = '6px';
+    row.innerHTML = `<input type="text" placeholder="name" value="${value || ''}">
+      <button class="btn-icon" onclick="this.parentElement.remove()" aria-label="remove person">
+        <i class="ti ti-x" aria-hidden="true"></i></button>`;
+    wrap.appendChild(row);
+    row.querySelector('input').focus();
+  }
+
+  function getCompanions() {
+    const people = [];
+    if (document.getElementById('chkThoby').checked) people.push('Thoby');
+    document.querySelectorAll('#extraPeople input').forEach(inp => {
+      const v = inp.value.trim(); if (v) people.push(v);
+    });
+    return people;
+  }
+
+  function resetVisitForm() {
+    document.getElementById('vloc').value = 'West 4th';
+    document.getElementById('chkThoby').checked = true;
+    document.getElementById('extraPeople').innerHTML = '';
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('submitBtn').textContent = '+ add visit';
+    const today = new Date().toISOString().slice(0,10);
+    document.getElementById('vdate').value = (today >= '2026-01-01' && today <= '2026-12-31') ? today : '2026-01-15';
+  }
+
+  function submitVisit() {
+    const d = document.getElementById('vdate').value;
+    const l = document.getElementById('vloc').value;
+    const companions = getCompanions();
+    if (!d) { alert('please pick a date'); return; }
+    if (!l) { alert('please select a location'); return; }
+    if (!d.startsWith('2026')) { alert('only 2026 dates allowed'); return; }
+    if (d > new Date().toISOString().slice(0,10)) { alert("date hasn't happened yet !"); return; }
+    if (evaUnlocked) { doSubmitVisit(d, l, companions); return; }
+    pendingVisit = { d, l, companions };
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwError').style.display = 'none';
+    document.getElementById('pwModal').classList.add('open');
+    setTimeout(() => document.getElementById('pwInput').focus(), 100);
+  }
+
+  async function doSubmitVisit(d, l, companions) {
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true; btn.textContent = 'saving…';
+    const { error } = await db.from('visits').insert({ date: d, location: l, with: companions });
+    if (error) { alert('error: ' + error.message); btn.disabled = false; btn.textContent = '+ add visit'; return; }
+    toast('visit added ✓');
+    resetVisitForm();
+    await loadAll();
+  }
+
+  function deleteVisit(date) {
+    if (evaUnlocked) { doDeleteVisit(date); return; }
+    pendingDeleteId = date;
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwError').style.display = 'none';
+    document.getElementById('pwModal').classList.add('open');
+    setTimeout(() => document.getElementById('pwInput').focus(), 100);
+  }
+
+  async function doDeleteVisit(date) {
+    if (!confirm('delete this visit?')) return;
+    const { error } = await db.from('visits').delete().eq('date', date);
+    if (error) { alert('error: ' + error.message); return; }
+    toast('visit deleted');
+    await loadAll();
+  }
+
+  async function submitRequest() {
+    const name = document.getElementById('rname').value.trim();
+    const dates = document.getElementById('rdates').value.trim();
+    const locs = Array.from(document.querySelectorAll('.loc-checks input:checked')).map(c => c.value).join(', ');
+    const message = document.getElementById('rmsg').value.trim();
+    if (!name) { alert('pls enter ur name'); return; }
+    if (!dates) { alert('pls enter date pref'); return; }
+    if (!locs) { alert('pls pick location pref'); return; }
+    const btn = document.getElementById('requestBtn');
+    btn.disabled = true; btn.textContent = 'sending…';
+    const { error } = await db.from('requests').insert({ name, dates, locations: locs, message, accepted: false });
+    if (error) { alert('error: ' + error.message); btn.disabled = false; btn.textContent = 'request soup'; return; }
+    toast('request sent ✓');
+    document.getElementById('rname').value = '';
+    document.getElementById('rdates').value = '';
+    document.getElementById('rmsg').value = '';
+    document.querySelectorAll('.loc-checks input').forEach(c => c.checked = false);
+    btn.disabled = false; btn.textContent = 'request soup';
+    await loadAll();
+  }
+
+  function openAccept(id) {
+    pendingAcceptId = id;
+    const today = new Date().toISOString().slice(0,10);
+    document.getElementById('confirmDate').value = (today >= '2026-01-01' && today <= '2026-12-31') ? today : '2026-05-24';
+    document.getElementById('acceptModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('acceptModal').classList.remove('open');
+  }
+
+  function confirmAccept() {
+    const date = document.getElementById('confirmDate').value;
+    const location = document.getElementById('confirmLoc').value;
+    if (!date) { alert('please pick a date'); return; }
+    pendingConfirmDate = date;
+    pendingConfirmLocation = location;
+    const savedId = pendingAcceptId;
+    closeModal();
+    pendingAcceptId = savedId;
+    if (evaUnlocked) { doConfirmAccept(); return; }
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwError').style.display = 'none';
+    document.getElementById('pwModal').classList.add('open');
+    setTimeout(() => document.getElementById('pwInput').focus(), 100);
+  }
+
+  async function doConfirmAccept() {
+    if (!pendingAcceptId) { alert('something went wrong — please try again'); return; }
+    const { error } = await db.from('requests').update({
+      accepted: true,
+      accepted_date: pendingConfirmDate,
+      accepted_location: pendingConfirmLocation
+    }).eq('id', pendingAcceptId);
+    if (error) { alert('error: ' + error.message); return; }
+    toast('visit confirmed ✓');
+    pendingAcceptId = null; pendingConfirmDate = null; pendingConfirmLocation = null;
+    await loadAll();
+  }
+
+  function checkPassword() {
+    if (document.getElementById('pwInput').value === 'soupcity') {
+      evaUnlocked = true;
+      closePwModal();
+      if (pendingVisit) {
+        const v = pendingVisit; pendingVisit = null;
+        doSubmitVisit(v.d, v.l, v.companions);
+      } else if (pendingConfirmDate) {
+        doConfirmAccept();
+      } else if (pendingDeleteId) {
+        const id = pendingDeleteId; pendingDeleteId = null;
+        doDeleteVisit(id);
+      } else if (pendingRequestDeleteId) {
+        const id = pendingRequestDeleteId; pendingRequestDeleteId = null;
+        doDeleteRequest(id);
+      } else if (pendingFutureDeleteId) {
+        const id = pendingFutureDeleteId; pendingFutureDeleteId = null;
+        doDeleteFuture(id);
+      }
+    } else {
+      document.getElementById('pwError').style.display = 'block';
+    }
+  }
+
+  function closePwModal() {
+    document.getElementById('pwModal').classList.remove('open');
+  }
+
+  function deleteRequest(id) {
+    if (evaUnlocked) { doDeleteRequest(id); return; }
+    pendingRequestDeleteId = id;
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwError').style.display = 'none';
+    document.getElementById('pwModal').classList.add('open');
+    setTimeout(() => document.getElementById('pwInput').focus(), 100);
+  }
+
+  async function doDeleteRequest(id) {
+    if (!confirm('dismiss this request?')) return;
+    const { error } = await db.from('requests').delete().eq('id', id);
+    if (error) { alert('error: ' + error.message); return; }
+    toast('request dismissed');
+    await loadAll();
+  }
+
+  function deleteFuture(id) {
+    if (evaUnlocked) { doDeleteFuture(id); return; }
+    pendingFutureDeleteId = id;
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwError').style.display = 'none';
+    document.getElementById('pwModal').classList.add('open');
+    setTimeout(() => document.getElementById('pwInput').focus(), 100);
+  }
+
+  async function doDeleteFuture(id) {
+    if (!confirm('remove this upcoming visit?')) return;
+    const { error } = await db.from('requests').delete().eq('id', id);
+    if (error) { alert('error: ' + error.message); return; }
+    toast('upcoming visit removed');
+    await loadAll();
+  }
+
+  async function loadAll() {
+    const [vRes, rRes] = await Promise.all([
+      db.from('visits').select('*').order('date', { ascending: true }),
+      db.from('requests').select('*')
+    ]);
+    visits = vRes.data || [];
+    requests = rRes.data || [];
+    render();
+  }
+
+  function topCompanion(visits) {
+    const m = {};
+    visits.flatMap(v => Array.isArray(v.with) ? v.with : [])
+      .filter(n => n !== 'Eva')
+      .forEach(n => m[n] = (m[n]||0)+1);
+    return Object.entries(m).sort((a,b) => b[1]-a[1])[0] || [null,0];
+  }
+
+  function render() {
+    const n = visits.length;
+    document.getElementById('sTotalV').textContent = n;
+    if (n === 0) {
+      document.getElementById('sBpW').textContent = '—';
+      document.getElementById('sFaveLoc').textContent = '—';
+      document.getElementById('sFaveLocN').textContent = '';
+      document.getElementById('sFavePerson').textContent = '—';
+      document.getElementById('sFavePersonN').textContent = '';
+    } else {
+      const now = new Date(), start = new Date('2026-01-01');
+      const weeksElapsed = Math.max(1, (now-start)/(7*864e5));
+      document.getElementById('sBpW').textContent = (n/weeksElapsed).toFixed(1);
+      const locCount = {};
+      visits.forEach(v => locCount[v.location] = (locCount[v.location]||0)+1);
+      const [fl,fn] = Object.entries(locCount).sort((a,b)=>b[1]-a[1])[0];
+      document.getElementById('sFaveLoc').textContent = fl;
+      document.getElementById('sFaveLocN').textContent = fn+' visit'+(fn!==1?'s':'');
+      const [fp,fpn] = topCompanion(visits);
+      document.getElementById('sFavePerson').textContent = fp||'—';
+      document.getElementById('sFavePersonN').textContent = fpn ? fpn+' time'+(fpn!==1?'s':'') : '';
+    }
+
+    renderAllCharts();
+    renderRequests();
+    renderFuture();
+
+    const list = document.getElementById('visitList');
+    if (!visits.length) { list.innerHTML = '<p class="empty">no visits yet</p>'; return; }
+    list.innerHTML = [...visits].reverse().map(v => {
+      const d = new Date(v.date+'T12:00:00');
+      const ds = d.toLocaleDateString('en-CA',{month:'short',day:'numeric'});
+      const companions = Array.isArray(v.with) && v.with.length > 0 ? v.with.join(', ') : 'solo';
+      return `<div class="visit-row">
+        <div><div class="visit-loc">${v.location}</div><div class="visit-meta">${ds} · ${companions}</div></div>
+        <div class="visit-actions">
+          <button class="btn-action del" onclick="deleteVisit('${v.date}')"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderRequests() {
+    const open = requests.filter(r => !r.accepted);
+    const card = document.getElementById('requestsCard');
+    const list = document.getElementById('requestList');
+    if (!open.length) { card.style.display = 'none'; return; }
+    card.style.display = 'block';
+    list.innerHTML = open.map(r => {
+      const msgLine = r.message ? `<div class="request-msg">"${r.message}"</div>` : '';
+      return `<div class="request-card">
+        <div class="request-name">${r.name}</div>
+        <div class="request-meta">dates: ${r.dates}<br>locations: ${r.locations}</div>
+        ${msgLine}
+        <div class="request-actions">
+          <button class="btn-action accept" onclick="openAccept('${r.id}')"><i class="ti ti-check"></i> accept</button>
+          <button class="btn-action del" onclick="deleteRequest('${r.id}')"><i class="ti ti-trash"></i> dismiss</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderFuture() {
+    const accepted = requests.filter(r => r.accepted === true);
+    const card = document.getElementById('futureCard');
+    const list = document.getElementById('futureList');
+    if (!accepted.length) { card.style.display = 'none'; return; }
+    card.style.display = 'block';
+    list.innerHTML = accepted.map(r => {
+      const d = new Date(r.accepted_date+'T12:00:00');
+      const ds = d.toLocaleDateString('en-CA',{month:'short',day:'numeric'});
+      return `<div class="future-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div>
+          <div class="future-loc">${r.accepted_location}</div>
+          <div class="future-meta">${ds} · requested by ${r.name}</div>
+        </div>
+        <button class="btn-action del" onclick="deleteFuture('${r.id}')" style="flex-shrink:0;color:var(--amber);border-color:var(--amber);">
+          <i class="ti ti-trash"></i>
+        </button>
+      </div>`;
+    }).join('');
+  }
+
+  function renderAllCharts() {
+    const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+    const textColor = isDark ? '#b4b2a9' : '#5f5e5a';
+    const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)';
+    const surface2 = isDark ? '#2e2e2b' : '#f0eeea';
+    const surfaceColor = isDark ? '#242422' : '#ffffff';
+    const sorted = [...visits].sort((a,b) => a.date.localeCompare(b.date));
+    const LOC_COLORS = {
+      'West 4th':   isDark ? '#5dcaa5' : '#0f6e56',
+      'North Van':  isDark ? '#FAC775' : '#BA7517',
+      'Kerrisdale': isDark ? '#85B7EB' : '#185FA5',
+      'Robson':     isDark ? '#F09595' : '#A32D2D',
+    };
+
+    const bubbleWrap = document.getElementById('bubbleWrap');
+    bubbleWrap.innerHTML = ''; bubbleWrap.style.position = 'relative';
+    const today = new Date(); today.setHours(12,0,0,0);
+    const startDate = new Date('2026-01-01');
+    const endDate = today > new Date('2026-12-31') ? new Date('2026-12-31') : today;
+    const W = bubbleWrap.clientWidth || 560;
+    const H = 80, PAD_L=8, PAD_R=8, PAD_TOP=22, PAD_BOT=16;
+    const plotW = W-PAD_L-PAD_R;
+    const midY = PAD_TOP+(H-PAD_TOP-PAD_BOT)/2;
+    const dateToX = d => PAD_L+((new Date(d+'T12:00:00')-startDate)/(endDate-startDate))*plotW;
+    let tickHtml='';
+    for (let m=0;m<12;m++){
+      const td=new Date(2026,m,1); if(td>endDate)break;
+      const x=PAD_L+((td-startDate)/(endDate-startDate))*plotW;
+      tickHtml+=`<text x="${x}" y="${PAD_TOP-6}" text-anchor="middle" font-size="10" fill="${textColor}">${td.toLocaleDateString('en-CA',{month:'short'})}</text>`;
+    }
+    const dots=[];
+    let circlesHtml=`<line x1="${PAD_L}" y1="${midY}" x2="${W-PAD_R}" y2="${midY}" stroke="${gridColor}" stroke-width="1"/>`;
+    sorted.forEach(v=>{
+      if(new Date(v.date+'T12:00:00')>endDate)return;
+      const companions=Array.isArray(v.with)?v.with:[];
+      const r=Math.max(5,Math.min(13,4+companions.length*1.8));
+      const x=dateToX(v.date);
+      const color=LOC_COLORS[v.location]||textColor;
+      dots.push({x,y:midY,r,date:v.date,location:v.location,companions});
+      circlesHtml+=`<circle cx="${x}" cy="${midY}" r="${r}" fill="${color}" fill-opacity="0.85"/>`;
+    });
+    const svgEl=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svgEl.setAttribute('width','100%'); svgEl.setAttribute('height',H);
+    svgEl.setAttribute('viewBox',`0 0 ${W} ${H}`); svgEl.style.display='block';
+    svgEl.innerHTML=tickHtml+circlesHtml;
+    bubbleWrap.appendChild(svgEl);
+    const tip=document.createElement('div');
+    tip.style.cssText=`position:absolute;pointer-events:none;display:none;background:${surfaceColor};border:0.5px solid ${gridColor};border-radius:8px;padding:7px 10px;font-size:12px;color:${textColor};line-height:1.5;white-space:nowrap;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,0.12);`;
+    bubbleWrap.appendChild(tip);
+    svgEl.addEventListener('mousemove',e=>{
+      const rect=svgEl.getBoundingClientRect();
+      const mx=(e.clientX-rect.left)*(W/rect.width), my=(e.clientY-rect.top)*(H/rect.height);
+      let hit=null;
+      dots.forEach(d=>{if(Math.sqrt((mx-d.x)**2+(my-d.y)**2)<=d.r+3)hit=d;});
+      if(hit){
+        const ds=new Date(hit.date+'T12:00:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'});
+        const pals = hit.companions.length > 0 ? hit.companions.join(', ') : 'solo';
+        tip.innerHTML=`<strong style="color:${LOC_COLORS[hit.location]||textColor}">${hit.location}</strong><br>${ds}<br>${pals}`;
+        tip.style.display='block';
+        const bRect=bubbleWrap.getBoundingClientRect();
+        tip.style.left=((hit.x/W*rect.width)+(rect.left-bRect.left)+10)+'px';
+        tip.style.top='0px'; svgEl.style.cursor='pointer';
+      } else { tip.style.display='none'; svgEl.style.cursor='default'; }
+    });
+    svgEl.addEventListener('mouseleave',()=>{tip.style.display='none';});
+    let legendHtml=`<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;font-size:11px;color:${textColor};">`;
+    Object.entries(LOC_COLORS).forEach(([loc,col])=>{legendHtml+=`<span style="display:flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:50%;background:${col};display:inline-block;"></span>${loc}</span>`;});
+    legendHtml+='</div>';
+    bubbleWrap.insertAdjacentHTML('beforeend',legendHtml);
+
+    if(locChart){locChart.destroy();locChart=null;}
+    const locs=['West 4th','North Van','Kerrisdale','Robson'];
+    locChart=new Chart(document.getElementById('locChart'),{
+      type:'bar',
+      data:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],datasets:locs.map(loc=>({
+        label:loc,
+        data:Array.from({length:12},(_,mi)=>visits.filter(v=>v.location===loc&&new Date(v.date+'T12:00:00').getMonth()===mi).length),
+        backgroundColor:LOC_COLORS[loc],borderRadius:3,borderSkipped:false
+      }))},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:true,position:'bottom',labels:{color:textColor,font:{size:11},boxWidth:9,padding:10,usePointStyle:true,pointStyle:'circle'}}},
+        scales:{
+          x:{stacked:true,ticks:{color:textColor,font:{size:11}},grid:{color:gridColor}},
+          y:{stacked:true,beginAtZero:true,title:{display:true,text:'visits',color:textColor,font:{size:11}},ticks:{color:textColor,font:{size:11},stepSize:1,callback:v=>Number.isInteger(v)?v:''},grid:{color:gridColor}}
+        }
+      }
+    });
+
+    const stripWrap=document.getElementById('stripWrap');
+    const personCount={};
+    visits.forEach(v=>(Array.isArray(v.with)?v.with:[]).forEach(p=>personCount[p]=(personCount[p]||0)+1));
+    const people=Object.keys(personCount).sort((a,b)=>personCount[b]-personCount[a]);
+    const mLabels=['J','F','M','A','M','J','J','A','S','O','N','D'];
+    let html='<div style="font-size:11px;">';
+    html+=`<div style="display:flex;margin-bottom:5px;margin-left:76px;">`;
+    mLabels.forEach(m=>{html+=`<div style="flex:1;text-align:center;color:${textColor};">${m}</div>`;});
+    html+='</div>';
+    people.forEach(person=>{
+      const personVisits=sorted.filter(v=>(Array.isArray(v.with)?v.with:[]).includes(person));
+      html+=`<div style="display:flex;align-items:center;margin-bottom:7px;">`;
+      html+=`<div style="width:72px;font-size:11px;color:${textColor};flex-shrink:0;padding-right:6px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${person}">${person}</div>`;
+      html+=`<div style="flex:1;position:relative;height:14px;background:${surface2};border-radius:3px;">`;
+      personVisits.forEach(v=>{
+        const d=new Date(v.date+'T12:00:00');
+        const pct=Math.floor((d-new Date('2026-01-01'))/864e5)/364*100;
+        const col=LOC_COLORS[v.location]||textColor;
+        const others=(Array.isArray(v.with)?v.with:[]).filter(p=>p!==person).join(', ');
+        html+=`<div title="${v.date} · ${v.location}${others?' · with '+others:''}" style="position:absolute;left:${pct}%;top:50%;transform:translate(-50%,-50%);width:7px;height:7px;border-radius:50%;background:${col};"></div>`;
+      });
+      html+='</div></div>';
+    });
+    if (people.length === 0) { html += `<p style="color:${textColor};font-size:12px;text-align:center;padding:1rem 0;">no companions yet</p>`; }
+    html+=`<div style="margin-top:6px;font-size:11px;color:${textColor};display:flex;flex-wrap:wrap;gap:8px;margin-left:76px;">`;
+    Object.entries(LOC_COLORS).forEach(([loc,col])=>{html+=`<span style="display:flex;align-items:center;gap:3px;"><span style="width:7px;height:7px;border-radius:50%;background:${col};display:inline-block;"></span>${loc}</span>`;});
+    html+='</div></div>';
+    stripWrap.innerHTML=html;
+  }
+
+  db.channel('all-changes')
+    .on('postgres_changes',{event:'*',schema:'public',table:'visits'},()=>loadAll())
+    .on('postgres_changes',{event:'*',schema:'public',table:'requests'},()=>loadAll())
+    .subscribe();
+
+  const today2 = new Date().toISOString().slice(0,10);
+  document.getElementById('vdate').value = (today2>='2026-01-01'&&today2<='2026-12-31')?today2:'2026-01-15';
+  loadAll();
+</script>
+</body>
+</html>

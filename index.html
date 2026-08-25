@@ -1,757 +1,887 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>soup series '26</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --bg: #f5f4f0; --surface: #ffffff; --surface2: #f0eeea;
-      --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.18);
-      --text: #1a1a18; --text2: #5f5e5a; --text3: #9a9890;
-      --teal: #0f6e56; --teal-light: #e1f5ee;
-      --amber: #BA7517; --amber-light: #faeeda;
-      --radius: 12px; --radius-sm: 8px;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #1a1a18; --surface: #242422; --surface2: #2e2e2b;
-        --border: rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.15);
-        --text: #f0eeea; --text2: #b4b2a9; --text3: #6b6a63;
-        --teal: #5dcaa5; --teal-light: #04342c;
-        --amber: #FAC775; --amber-light: #412402;
-      }
-    }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); padding: 1rem; max-width: 640px; margin: 0 auto; min-height: 100vh; }
-    header { margin-bottom: 1.5rem; padding-top: 0.5rem; }
-    h1 { font-size: 24px; font-weight: 600; margin-bottom: 2px; }
-    .card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
-    .sec-title { font-size: 15px; font-weight: 500; margin-bottom: 0.85rem; }
-    label { font-size: 13px; color: var(--text2); display: block; margin-bottom: 4px; margin-top: 12px; }
-    label:first-of-type { margin-top: 0; }
-    input[type="text"], input[type="date"], input[type="password"], textarea, select {
-      width: 100%; padding: 9px 12px; border: 0.5px solid var(--border2);
-      border-radius: var(--radius-sm); background: var(--surface2); color: var(--text);
-      font-size: 15px; outline: none; transition: border-color 0.15s; font-family: inherit;
-    }
-    input:focus, textarea:focus, select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(15,110,86,0.12); }
-    textarea { resize: vertical; min-height: 70px; }
-    .companions-layout { display: flex; gap: 12px; align-items: flex-start; margin-top: 4px; }
-    .checkboxes-stack { display: flex; flex-direction: column; gap: 0px; flex-shrink: 0; }
-    .checkbox-pill { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 6px; cursor: pointer; user-select: none; white-space: nowrap; margin-top: -4px; }
-    .checkbox-pill:first-child { margin-top: 0; }
-    .checkbox-pill input[type="checkbox"] { width: 13px; height: 13px; accent-color: var(--teal); cursor: pointer; flex-shrink: 0; }
-    .checkbox-pill span { font-size: 13px; color: var(--text2); }
-    .others-col { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
-    .extra-person-row { display: flex; gap: 6px; align-items: center; }
-    .extra-person-row input { margin: 0; flex: 1; min-width: 0; }
-    .btn-icon { width: 32px; height: 32px; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); background: transparent; color: var(--text2); font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.15s; }
-    .btn-icon:hover { background: var(--surface2); color: #e24b4a; }
-    .btn-add-person { background: transparent; border: 0.5px dashed var(--border2); border-radius: var(--radius-sm); color: var(--text3); font-size: 12px; padding: 5px 10px; cursor: pointer; width: 100%; text-align: left; transition: background 0.15s; }
-    .btn-add-person:hover { background: var(--surface2); color: var(--text2); }
-    .btn { width: 100%; margin-top: 14px; padding: 10px; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); background: transparent; color: var(--text); font-size: 15px; cursor: pointer; transition: background 0.15s; }
-    .btn:hover { background: var(--surface2); }
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--teal); color: #fff; border-color: var(--teal); }
-    .btn-primary:hover { background: #0a5540; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 1rem; }
-    .stat { background: var(--surface2); border-radius: var(--radius-sm); padding: 0.75rem 1rem; }
-    .stat-label { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
-    .stat-val { font-size: 20px; font-weight: 500; }
-    .stat-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
-    .visit-list { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; }
-    .visit-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; background: var(--surface2); border-radius: var(--radius-sm); gap: 8px; }
-    .visit-loc { font-size: 14px; font-weight: 500; }
-    .visit-meta { font-size: 12px; color: var(--text2); margin-top: 2px; }
-    .visit-actions { display: flex; gap: 4px; flex-shrink: 0; }
-    .btn-action { padding: 5px 9px; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); background: transparent; color: var(--text3); font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: background 0.15s; }
-    .btn-action:hover { background: var(--surface); }
-    .btn-action.del:hover { color: #e24b4a; }
-    .btn-action.accept { color: var(--teal); border-color: var(--teal); }
-    .btn-action.accept:hover { background: var(--teal-light); }
-    .empty { color: var(--text3); font-size: 14px; text-align: center; padding: 2rem 0; }
-    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
-    .toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 8px 16px; border-radius: 99px; font-size: 13px; opacity: 0; transition: opacity 0.2s; pointer-events: none; white-space: nowrap; z-index: 200; }
-    .toast.show { opacity: 1; }
-    .request-card { background: var(--surface2); border-radius: var(--radius-sm); padding: 10px 12px; }
-    .request-name { font-size: 14px; font-weight: 500; }
-    .request-meta { font-size: 12px; color: var(--text2); margin-top: 3px; line-height: 1.5; }
-    .request-msg { font-size: 12px; color: var(--text3); margin-top: 4px; font-style: italic; }
-    .request-actions { display: flex; gap: 6px; margin-top: 8px; }
-    .future-card { background: var(--amber-light); border: 0.5px solid var(--amber); border-radius: var(--radius-sm); padding: 10px 12px; }
-    .future-loc { font-size: 14px; font-weight: 500; color: var(--amber); }
-    .future-meta { font-size: 12px; color: var(--text2); margin-top: 3px; }
-    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; align-items: center; justify-content: center; padding: 1rem; }
-    .modal-overlay.open { display: flex; }
-    .modal-box { background: var(--surface); border-radius: var(--radius); padding: 1.25rem; width: 100%; max-width: 380px; border: 0.5px solid var(--border); }
-    .modal-title { font-size: 16px; font-weight: 500; margin-bottom: 1rem; }
-    .modal-row { display: flex; gap: 8px; margin-top: 10px; }
-    .modal-row .btn { margin-top: 0; }
-    .collapsible-header { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; background: transparent; border: none; cursor: pointer; text-align: left; }
-    .collapsible-header:hover { background: var(--surface2); border-radius: var(--radius); }
-    .loc-checks { display: grid; gap: 6px; margin-top: 4px; grid-template-columns: repeat(4, 1fr); }
-    .loc-check-label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 2px; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); cursor: pointer; font-size: 12px; color: var(--text2); user-select: none; text-align: center; min-width: 0; margin: 0;}
-    .loc-check-label input { width: 12px; height: 12px; accent-color: var(--teal); flex-shrink: 0; }
-    .loc-check-label:has(input:checked) { border-color: var(--teal); color: var(--text); background: var(--teal-light); }
-    .visit-fields-row { display: flex; gap: 10px; }
-    .visit-fields-row > div {
-        min-width: 0;
-      }
-
-      input[type="date"] {
-        min-width: 0;
-      }
-    
-    @media (max-width: 520px) {
-      .visit-fields-row {
-        flex-direction: column;
-        gap: 0;
-      }
-    }
-
-    @media (max-width: 520px) {
-      input[type="date"] {
-        font-size: 14px;
-        padding: 8px 10px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>soup series '26</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Karla:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --paper:#faf7f0; --desk:#efe9dd; --card:#fff; --tint:#f0eae0;
+    --ink:#1c1a17; --mid:#7a756c; --rule:rgba(0,0,0,.09); --line:rgba(0,0,0,.14);
+    --accent:#0f6e56;
+    --w4:#3F9276; --ms:#9578C4; --kd:#7FA8E8; --rb:#C4736E; --nv:#D2A24C;
+  }
+  html{background:var(--desk);-webkit-text-size-adjust:100%}
+  body{font-family:Karla,-apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);
+    background:var(--paper);max-width:430px;margin:0 auto;min-height:100vh;
+    padding-bottom:calc(96px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+  button{font:inherit;color:inherit;cursor:pointer;background:none;border:none}
+  input{font:inherit;color:inherit}
+  .hd{font-family:'Instrument Serif',serif;font-weight:400}
+  .cap{font:500 9px/1 'JetBrains Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--mid)}
+  .sec{padding:18px 22px;border-bottom:1px solid var(--rule)}
+  .pagetop{border-top:9px solid var(--desk)}
+  .field{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14.5px;outline:none}
+  .field:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,110,86,.12)}
+  .chip{padding:8px 13px;border-radius:99px;font-size:13px;border:1px solid var(--line);background:#fff}
+  .chip.on{color:#fff}
+  .pill{padding:6px 11px;border-radius:99px;font-size:11.5px;border:1px solid var(--line);background:none;flex:none}
+  .pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .row{display:flex;align-items:center;gap:10px}
+  .dot{border-radius:50%;flex:none}
+  .track{flex:1;height:9px;border-radius:99px;background:rgba(0,0,0,.06);overflow:hidden}
+  .track>div{height:100%;border-radius:99px}
+  .thumb{border-radius:6px;background:repeating-linear-gradient(45deg,#e9e3d6 0 6px,#f3eee4 6px 12px);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .btn{width:100%;padding:14px;border-radius:10px;background:var(--accent);color:#fff;font-size:15px}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);width:auto;padding:14px 18px}
+  nav{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;height:68px;
+    padding:0 18px calc(0px + env(safe-area-inset-bottom));background:#fffdf8;border-top:1px solid var(--rule);
+    display:flex;align-items:center;justify-content:space-around;z-index:30}
+  nav button{display:flex;flex-direction:column;align-items:center;gap:4px}
+  nav .cap{color:var(--mid)}
+  nav button[aria-current="true"] .cap{color:var(--ink)}
+  .fab{width:46px;height:46px;border-radius:50%;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:26px;flex:none;
+    font-family:'Instrument Serif',serif}
+  .overlay{position:fixed;inset:0;z-index:45;background:var(--paper);max-width:430px;margin:0 auto;
+    overflow-y:auto;display:none;padding-bottom:40px}
+  .overlay.open{display:block}
+  .sheetwrap{position:fixed;inset:0;z-index:50;background:rgba(28,26,23,.42);
+    display:none;align-items:flex-end;justify-content:center}
+  .sheetwrap.open{display:flex}
+  .sheet{width:100%;max-width:430px;background:var(--paper);border-radius:16px 16px 0 0;overflow:hidden}
+  .sheet .photo{height:230px;display:flex;align-items:center;justify-content:center;
+    background:repeating-linear-gradient(45deg,#e9e3d6 0 7px,#f3eee4 7px 14px)}
+  .sheet .photo img{width:100%;height:100%;object-fit:cover}
+  .modal{position:fixed;inset:0;z-index:60;background:rgba(28,26,23,.42);display:none;
+    align-items:center;justify-content:center;padding:1rem}
+  .modal.open{display:flex}
+  .modalbox{background:var(--paper);border-radius:14px;padding:20px;width:100%;max-width:340px}
+  .toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:var(--ink);
+    color:var(--paper);padding:9px 16px;border-radius:99px;font-size:13px;z-index:70;
+    white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+  .drop{height:170px;border-radius:10px;border:1px dashed rgba(0,0,0,.22);cursor:pointer;
+    background:repeating-linear-gradient(45deg,#efe9dd 0 7px,#f7f2e9 7px 14px);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden}
+  .drop img{width:100%;height:100%;object-fit:cover}
+  .drop .ring{width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid rgba(0,0,0,.12);
+    display:flex;align-items:center;justify-content:center;font-size:17px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 22px}
+  .strip{flex:1;position:relative;height:16px;background:var(--tint);border-radius:4px}
+  .strip div{position:absolute;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%}
+  .listrow{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid rgba(0,0,0,.07)}
+  .del{font:500 9px/1 'JetBrains Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:#a33}
+</style>
 </head>
 <body>
 
-<h2 class="sr-only">soup series '26</h2>
-<header><h1>soup series '26</h1></header>
+<!-- HOME -->
+<section id="home">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;padding:24px 22px 0">
+    <div class="hd" style="font-size:26px;line-height:1">soup series</div>
+    <div class="cap">'26</div>
+  </div>
+  <div class="sec" style="padding-top:26px">
+    <div style="display:flex;align-items:flex-end;gap:12px">
+      <div class="hd" id="sTotal" style="font-size:76px;line-height:.8">—</div>
+      <div style="font-size:13px;color:var(--mid);padding-bottom:6px">bowls since<br>jan 1 2026</div>
+    </div>
+    <div style="display:flex;gap:24px;margin-top:22px">
+      <div><div class="cap">bpw</div><div class="hd" id="sBpw" style="font-size:22px;line-height:1.2">—</div></div>
+      <div><div class="cap">top shop</div><div id="sShop" style="font-size:14px;font-weight:500;line-height:1.6">—</div></div>
+      <div><div class="cap">top pal</div><div id="sPal" style="font-size:14px;font-weight:500;line-height:1.6">—</div></div>
+    </div>
+  </div>
 
-<!-- ADD A VISIT (collapsible) -->
-<div class="card" style="padding:0;overflow:hidden;">
-  <button class="collapsible-header" onclick="toggleSection('addVisitBody','addVisitChevron','addVisitLabel')">
-    <span style="font-size:15px;font-weight:500;">log a visit</span>
-    <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);">
-      <span id="addVisitLabel">show</span>
-      <i class="ti ti-chevron-down" id="addVisitChevron" style="font-size:14px;transition:transform 0.2s;"></i>
-    </span>
-  </button>
-  <div id="addVisitBody" style="display:none;padding:0 1.25rem 1rem;">
-    <div class="visit-fields-row">
-      <div style="flex:1;min-width:0;">
-        <label for="vdate" style="margin-top:0;">Date</label>
-        <input type="date" id="vdate" min="2026-01-01" max="2026-12-31">
+  <div class="sec">
+    <div class="cap" style="margin-bottom:14px">all soups had</div>
+    <div id="timeline" style="position:relative;height:34px">
+      <div style="position:absolute;left:0;right:0;top:16px;height:1px;background:rgba(0,0,0,.12)"></div>
+    </div>
+    <div id="ticks" style="position:relative;height:12px;margin-top:6px"></div>
+  </div>
+
+  <div class="sec">
+    <div class="cap" style="margin-bottom:14px">month by month</div>
+    <div id="months" style="display:flex;gap:5px;height:104px;align-items:flex-end"></div>
+    <div id="monthLabels" style="display:flex;gap:5px;margin-top:6px"></div>
+    <div id="legend" style="display:flex;flex-wrap:wrap;gap:9px;margin-top:14px"></div>
+  </div>
+
+  <div class="sec">
+    <div class="cap" style="margin-bottom:14px">by shop</div>
+    <div id="shopBars" style="display:flex;flex-direction:column;gap:11px"></div>
+  </div>
+
+  <div style="padding:18px 22px">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px">
+      <div class="cap">latest bowl</div>
+    </div>
+    <div id="latest"></div>
+  </div>
+</section>
+
+<!-- FRIENDS -->
+<section id="friends" class="pagetop">
+  <div class="sec" style="padding-top:24px">
+    <div class="hd" style="font-size:24px;line-height:1">soup pals</div>
+  </div>
+  <div class="sec">
+    <div id="stripMonths" style="display:flex;margin-bottom:8px;margin-left:58px"></div>
+    <div id="strips"></div>
+    <div id="legend2" style="display:flex;flex-wrap:wrap;gap:9px;margin-top:14px;margin-left:58px"></div>
+  </div>
+  <div style="padding:18px 22px">
+    <div class="cap" id="palHeading" style="margin-bottom:12px">—</div>
+    <div id="palVisits" style="display:flex;flex-direction:column;gap:9px"></div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery" class="pagetop">
+  <div style="padding:24px 22px 16px;display:flex;align-items:baseline;justify-content:space-between">
+    <div class="hd" style="font-size:24px;line-height:1">the gallery</div>
+    <div class="cap" id="galleryCount">—</div>
+  </div>
+  <div id="galleryFilters" style="display:flex;gap:6px;padding:0 22px 16px;overflow-x:auto"></div>
+  <div class="grid" id="galleryGrid"></div>
+</section>
+
+<!-- REQUESTS -->
+<section id="requests" class="pagetop">
+  <div class="sec" style="padding-top:24px">
+    <div class="hd" style="font-size:24px;line-height:1">requests</div>
+  </div>
+  <div class="sec">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px">
+      <div class="cap" id="openCount">open · 0</div>
+      <button id="askToggle" style="padding:9px 16px;border-radius:99px;background:var(--accent);color:#fff;font-size:13px;font-weight:500">+ ask for soup</button>
+    </div>
+    <div id="askForm" style="display:none;border:1px solid rgba(0,0,0,.12);border-radius:10px;padding:14px;background:#fffdf8;margin-bottom:12px">
+      <input class="field" id="askName" placeholder="your name" style="margin-bottom:8px">
+      <input class="field" id="askDates" placeholder="when ya tryna go ??" style="margin-bottom:8px">
+      <div id="askShops" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px"></div>
+      <input class="field" id="askMsg" placeholder="anything else (optional)" style="margin-bottom:10px">
+      <button class="btn" id="askSend" style="padding:12px;font-size:14px">send request</button>
+    </div>
+    <div id="openList" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+  <div class="sec" id="upcomingSection" style="display:none">
+    <div class="cap" style="margin-bottom:12px">upcoming</div>
+    <div id="upcomingList" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+  <div style="padding:18px 22px">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px">
+      <div class="cap" id="pastCount">past visits</div>
+      <div class="cap" style="opacity:.6">newest first</div>
+    </div>
+    <div id="pastList"></div>
+    <button id="pastToggle" style="width:100%;text-align:center;margin-top:16px;font-size:12px;color:var(--accent)"></button>
+  </div>
+</section>
+
+<nav>
+  <button data-jump="home" aria-current="true"><span class="cap">home</span></button>
+  <button data-jump="friends"><span class="cap">friends</span></button>
+  <button class="fab" id="openLog" aria-label="log a bowl">+</button>
+  <button data-jump="gallery"><span class="cap">gallery</span></button>
+  <button data-jump="requests"><span class="cap">requests</span></button>
+</nav>
+
+<!-- LOG SHEET -->
+<div class="overlay" id="logOverlay">
+  <div class="sec" style="padding-top:24px;display:flex;align-items:baseline;justify-content:space-between">
+    <div class="hd" style="font-size:24px;line-height:1">log a bowl</div>
+    <button class="cap" id="closeLog">close</button>
+  </div>
+  <div style="padding:20px 22px">
+    <div class="cap" style="margin-bottom:8px">when</div>
+    <input class="field" type="date" id="fDate" min="2026-01-01" max="2026-12-31">
+
+    <div class="cap" style="margin:22px 0 8px">where</div>
+    <div id="fShops" style="display:grid;grid-template-columns:repeat(6,1fr);gap:7px"></div>
+
+    <div class="cap" style="margin:22px 0 8px">soup pals</div>
+    <div id="fPals" style="display:flex;flex-wrap:wrap;align-items:center;gap:7px"></div>
+
+    <div class="cap" style="margin:22px 0 8px">include a photo <span style="text-transform:none;letter-spacing:0">(optional)</span></div>
+    <label class="drop" id="fDrop">
+      <input type="file" accept="image/*" id="fPhoto" hidden>
+      <div class="ring">◎</div>
+      <span class="cap">tap to shoot or upload</span>
+    </label>
+    <div style="font-size:11.5px;color:var(--mid);margin-top:8px" id="photoHint">saved to the soup gallery</div>
+
+    <div class="cap" style="margin:22px 0 8px">note</div>
+    <input class="field" id="fNote" placeholder="add a note">
+
+    <div style="display:flex;gap:9px;margin-top:26px">
+      <button class="btn" id="saveVisit">log it</button>
+      <button class="btn ghost" id="cancelLog">cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOWL SHEET -->
+<div class="sheetwrap" id="sheetWrap">
+  <div class="sheet">
+    <div class="photo" id="sheetPhoto"><span class="cap">no photo for this bowl</span></div>
+    <div style="padding:18px 20px 22px">
+      <div class="hd" id="sheetLoc" style="font-size:22px;line-height:1.1"></div>
+      <div style="font-size:12.5px;color:var(--mid);margin-top:6px" id="sheetMeta"></div>
+      <div style="font-size:12.5px;color:var(--mid);margin-top:4px;font-style:italic" id="sheetNote"></div>
+      <div id="sheetEditWrap" style="margin-top:16px;display:none">
+        <label id="sheetPhotoBtn" class="pill" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="file" accept="image/*" id="sheetPhotoInput" hidden>
+          <span id="sheetPhotoLabel">+ add photo</span>
+        </label>
+        <input class="field" id="sheetNoteInput" placeholder="add a note" style="margin-top:10px;padding:9px 12px;font-size:13.5px">
       </div>
-      <div style="flex:1;min-width:0;">
-        <label for="vloc" style="margin-top:0;">Location</label>
-        <select id="vloc">
-          <option value="" disabled>location…</option>
-          <option value="Kerrisdale">Kerrisdale</option>
-          <option value="West 4th" selected>West 4th</option>
-          <option value="North Van">North Van</option>
-          <option value="Robson">Robson</option>
-        </select>
+      <div style="display:flex;gap:8px;margin-top:18px">
+        <button class="btn" id="sheetSave" style="padding:12px;font-size:14px;display:none">save</button>
+        <button class="btn ghost" id="sheetDone" style="flex:1;padding:12px;font-size:14px">done</button>
       </div>
     </div>
-    <label style="margin-top:16px;">soup pals?</label>
-    <div class="companions-layout" style="margin-top:6px;">
-      <div class="checkboxes-stack">
-        <label class="checkbox-pill"><input type="checkbox" id="chkThoby" checked><span>Thoby</span></label>
-      </div>
-      <div class="others-col">
-        <div id="extraPeople"></div>
-        <button class="btn-add-person" onclick="addPersonField()">+ add others</button>
-      </div>
+  </div>
+</div>
+
+<!-- PASSWORD -->
+<div class="modal" id="pwModal">
+  <div class="modalbox">
+    <div class="cap" style="margin-bottom:8px">password</div>
+    <input class="field" type="password" id="pwInput" placeholder="enter password">
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn" id="pwGo" style="padding:12px;font-size:14px">enter</button>
+      <button class="btn ghost" id="pwCancel" style="padding:12px 16px;font-size:14px">cancel</button>
     </div>
-    <button class="btn btn-primary" onclick="submitVisit()" id="submitBtn">+ add visit</button>
-  </div>
-</div>
-
-<!-- REQUEST FORM (collapsible) -->
-<div class="card" style="padding:0;overflow:hidden;">
-  <button class="collapsible-header" onclick="toggleSection('requestBody','requestChevron','requestLabel')">
-    <span style="font-size:15px;font-weight:500;">request soup</span>
-    <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);">
-      <span id="requestLabel">show</span>
-      <i class="ti ti-chevron-down" id="requestChevron" style="font-size:14px;transition:transform 0.2s;"></i>
-    </span>
-  </button>
-  <div id="requestBody" style="display:none;padding:0 1.25rem 1rem;">
-    <label for="rname" style="margin-top:0;">soup requester</label>
-    <input type="text" id="rname" placeholder="(ur name)">
-    <label>preferred date(s)</label>
-    <input type="text" id="rdates" placeholder="when ya tryna go ??">
-    <label>preferred location(s)</label>
-    <div class="loc-checks">
-      <label class="loc-check-label"><input type="checkbox" value="West 4th"> West 4th</label>
-      <label class="loc-check-label"><input type="checkbox" value="North Van"> North Van</label>
-      <label class="loc-check-label"><input type="checkbox" value="Kerrisdale"> Kerrisdale</label>
-      <label class="loc-check-label"><input type="checkbox" value="Robson"> Robson</label>
-    </div>
-    <label for="rmsg">message <span style="color:var(--text3);font-size:11px;">(optional)</span></label>
-    <textarea id="rmsg" placeholder="anything else"></textarea>
-    <button class="btn btn-primary" onclick="submitRequest()" id="requestBtn">request soup</button>
-  </div>
-</div>
-
-<!-- STATS -->
-<div class="stats-grid">
-  <div class="stat"><div class="stat-label">total visits</div><div class="stat-val" id="sTotalV">—</div></div>
-  <div class="stat"><div class="stat-label">bowls/week (bpw)</div><div class="stat-val" id="sBpW">—</div></div>
-  <div class="stat"><div class="stat-label">most visited</div><div class="stat-val" id="sFaveLoc" style="font-size:14px">—</div><div class="stat-sub" id="sFaveLocN"></div></div>
-  <div class="stat"><div class="stat-label">#1 soup pal</div><div class="stat-val" id="sFavePerson" style="font-size:14px">—</div><div class="stat-sub" id="sFavePersonN"></div></div>
-</div>
-
-<!-- CHARTS -->
-<div class="card">
-  <p class="sec-title">soups had</p>
-  <div id="bubbleWrap" style="position:relative;width:100%;height:110px;"></div>
-</div>
-<div class="card">
-  <p class="sec-title">place</p>
-  <div style="position:relative;width:100%;height:200px;">
-    <canvas id="locChart" role="img" aria-label="Stacked bar chart of visits by location per month">No data.</canvas>
-  </div>
-</div>
-<div class="card">
-  <p class="sec-title">friends</p>
-  <div id="stripWrap" style="overflow-x:auto;padding-top:4px;"></div>
-</div>
-
-<!-- OPEN REQUESTS -->
-<div id="requestsCard" style="display:none;">
-  <div class="card" style="padding:0;overflow:hidden;">
-    <button class="collapsible-header" onclick="toggleSection('requestListBody','requestsChevron','requestsLabel')">
-      <span style="font-size:15px;font-weight:500;">open requests</span>
-      <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);">
-        <span id="requestsLabel">show</span>
-        <i class="ti ti-chevron-down" id="requestsChevron" style="font-size:14px;transition:transform 0.2s;"></i>
-      </span>
-    </button>
-    <div id="requestListBody" style="display:none;padding:0 1.25rem 1rem;">
-      <div id="requestList" style="display:flex;flex-direction:column;gap:8px;"></div>
-    </div>
-  </div>
-</div>
-
-<!-- UPCOMING -->
-<div id="futureCard" style="display:none;">
-  <div class="card" style="padding:0;overflow:hidden;">
-    <button class="collapsible-header" onclick="toggleSection('futureListBody','futureChevron','futureLabel')">
-      <span style="font-size:15px;font-weight:500;">upcoming soup</span>
-      <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);">
-        <span id="futureLabel">show</span>
-        <i class="ti ti-chevron-down" id="futureChevron" style="font-size:14px;transition:transform 0.2s;"></i>
-      </span>
-    </button>
-    <div id="futureListBody" style="display:none;padding:0 1.25rem 1rem;">
-      <div id="futureList" style="display:flex;flex-direction:column;gap:8px;"></div>
-    </div>
-  </div>
-</div>
-
-<!-- PAST VISITS -->
-<div class="card" style="padding:0;overflow:hidden;">
-  <button class="collapsible-header" onclick="toggleSection('visitSection','visitChevron','visitToggleLabel')">
-    <span style="font-size:15px;font-weight:500;">past visits</span>
-    <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);">
-      <span id="visitToggleLabel">show</span>
-      <i class="ti ti-chevron-down" id="visitChevron" style="font-size:14px;transition:transform 0.2s;"></i>
-    </span>
-  </button>
-  <div id="visitSection" style="display:none;padding:0 1.25rem 1rem;">
-    <div class="visit-list" id="visitList"><p class="empty">loading…</p></div>
+    <div id="pwError" style="font-size:12px;color:#a33;margin-top:8px;display:none">incorrect password</div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
-<!-- ACCEPT MODAL -->
-<div class="modal-overlay" id="acceptModal">
-  <div class="modal-box">
-    <p class="modal-title">confirm visit</p>
-    <p style="font-size:13px;color:var(--text2);margin-bottom:12px;">Set the confirmed date and location for this visit.</p>
-    <label for="confirmDate" style="margin-top:0;">Confirmed date</label>
-    <input type="date" id="confirmDate" min="2026-01-01" max="2026-12-31">
-    <label for="confirmLoc">Confirmed location</label>
-    <select id="confirmLoc">
-      <option value="West 4th">West 4th</option>
-      <option value="North Van">North Van</option>
-      <option value="Kerrisdale">Kerrisdale</option>
-      <option value="Robson">Robson</option>
-    </select>
-    <div class="modal-row">
-      <button class="btn btn-primary" onclick="confirmAccept()">confirm</button>
-      <button class="btn" onclick="closeModal()">cancel</button>
-    </div>
-  </div>
-</div>
-
-<!-- PASSWORD MODAL -->
-<div class="modal-overlay" id="pwModal">
-  <div class="modal-box">
-    <label for="pwInput" style="margin-top:0;">Password</label>
-    <input type="password" id="pwInput" placeholder="enter password" onkeydown="if(event.key==='Enter')checkPassword()">
-    <div class="modal-row">
-      <button class="btn btn-primary" onclick="checkPassword()">enter</button>
-      <button class="btn" onclick="closePwModal()">cancel</button>
-    </div>
-    <p id="pwError" style="font-size:12px;color:#e24b4a;margin-top:8px;display:none;">incorrect password</p>
-  </div>
-</div>
-
 <script>
-  const SUPABASE_URL = 'https://zfvtospevmrbrcudxxvg.supabase.co';
-  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpmdnRvc3Bldm1yYnJjdWR4eHZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1NDM2MDAsImV4cCI6MjA5NTExOTYwMH0.54IObnaiKIo300im4aj8gRZiNohwIGhnbh8WxCwDUdU';
-  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL = 'https://zfvtospevmrbrcudxxvg.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpmdnRvc3Bldm1yYnJjdWR4eHZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1NDM2MDAsImV4cCI6MjA5NTExOTYwMH0.54IObnaiKIo300im4aj8gRZiNohwIGhnbh8WxCwDUdU';
+const PHOTO_BUCKET = 'bowls';
+const PASSWORD = 'soupcity';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  let visits = [], requests = [], locChart = null;
-  let evaUnlocked = false;
-  let pendingAcceptId = null, pendingDeleteId = null;
-  let pendingConfirmDate = null, pendingConfirmLocation = null;
-  let pendingRequestDeleteId = null, pendingFutureDeleteId = null;
-  let pendingVisit = null;
+const PALETTES = {
+  pastel:   {label:'pastel',   colors:['#3F9276','#9578C4','#7FA8E8','#C4736E','#D2A24C']},
+  original: {label:'original', colors:['#0f6e56','#6B3FA0','#185FA5','#A32D2D','#BA7517']},
+  chalk:    {label:'chalk',    colors:['#6FB79C','#B49FDA','#9DC0F2','#DB9C97','#E2C081']},
+  ink:      {label:'ink',      colors:['#2F6F5C','#5C4B8A','#4A7FC4','#9A5350','#A57A34']}
+};
+const SHOPS = [
+  {name:'West 4th',   short:'west 4th',   var:'--w4'},
+  {name:'Main St.',   short:'main st',    var:'--ms'},
+  {name:'Kerrisdale', short:'kerrisdale', var:'--kd'},
+  {name:'Robson',     short:'robson',     var:'--rb'},
+  {name:'North Van',  short:'north van',  var:'--nv'}
+];
+const COLOR = {};
+function applyPalette(colors) {
+  SHOPS.forEach((s,i) => {
+    s.color = colors[i];
+    COLOR[s.name] = colors[i];
+    document.documentElement.style.setProperty(s.var, colors[i]);
+  });
+}
+function savedPalette() {
+  try {
+    const raw = localStorage.getItem('soup-palette');
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (Array.isArray(p) && p.length === 5) return p;
+    }
+  } catch (e) {}
+  return PALETTES.pastel.colors.slice();
+}
+applyPalette(savedPalette());
+const START = new Date('2026-01-01T12:00:00');
 
-  function toast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg; el.classList.add('show');
-    setTimeout(() => el.classList.remove('show'), 2500);
+let visits = [], requests = [];
+let unlocked = false, pendingAction = null;
+let form = {date:'', shop:'West 4th', pals:['Thoby'], note:'', photoFile:null, photoPreview:null, extraPals:[]};
+let galleryFilter = 'all', selectedPal = null, showAllPast = false;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayISO = () => new Date().toISOString().slice(0,10);
+const fmt = (iso, opts) => new Date(iso+'T12:00:00').toLocaleDateString('en-CA', opts || {month:'short',day:'numeric'});
+const day = iso => fmt(iso).toLowerCase();
+const OWNER = 'Eva'; // site owner — on every visit implicitly, never shown as a soup pal
+const palsOf = v => (Array.isArray(v.with) ? v.with : []).filter(p => p !== OWNER);
+const keyOf = v => (v.id != null ? v.id : v.date); // visits table may have no id column
+
+function endOfSpan() {
+  const t = todayISO();
+  return new Date((t > '2026-12-31' ? '2026-12-31' : (t < '2026-01-01' ? '2026-01-01' : t))+'T12:00:00');
+}
+function pct(iso) {
+  const span = endOfSpan() - START;
+  if (span <= 0) return 0;
+  return Math.min(100, Math.max(0, ((new Date(iso+'T12:00:00') - START) / span) * 100));
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+/* ---------- password gate ---------- */
+function requireUnlock(fn) {
+  if (unlocked) { fn(); return; }
+  pendingAction = fn;
+  $('pwInput').value = '';
+  $('pwError').style.display = 'none';
+  $('pwModal').classList.add('open');
+  setTimeout(() => $('pwInput').focus(), 80);
+}
+$('pwGo').onclick = () => {
+  if ($('pwInput').value === PASSWORD) {
+    unlocked = true;
+    $('pwModal').classList.remove('open');
+    const fn = pendingAction; pendingAction = null;
+    if (fn) fn();
+  } else {
+    $('pwError').style.display = 'block';
   }
+};
+$('pwInput').onkeydown = e => { if (e.key === 'Enter') $('pwGo').click(); };
+$('pwCancel').onclick = () => { pendingAction = null; $('pwModal').classList.remove('open'); };
 
-  function toggleSection(bodyId, chevronId, labelId) {
-    const body = document.getElementById(bodyId);
-    const chevron = document.getElementById(chevronId);
-    const label = document.getElementById(labelId);
-    const open = body.style.display === 'none';
-    body.style.display = open ? 'block' : 'none';
-    if (chevron) chevron.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
-    if (label) label.textContent = open ? 'hide' : 'show';
+/* ---------- nav: scroll + jump ---------- */
+const SECTIONS = ['home','friends','gallery','requests'];
+document.querySelectorAll('nav [data-jump]').forEach(b => {
+  b.onclick = () => {
+    const el = $(b.dataset.jump);
+    window.scrollTo({top: Math.max(0, el.offsetTop - 8), behavior:'smooth'});
+  };
+});
+function syncNav() {
+  const y = window.scrollY + 120;
+  let active = 'home';
+  SECTIONS.forEach(k => { if ($(k).offsetTop <= y) active = k; });
+  document.querySelectorAll('nav [data-jump]').forEach(b =>
+    b.setAttribute('aria-current', b.dataset.jump === active ? 'true' : 'false'));
+}
+window.addEventListener('scroll', syncNav, {passive:true});
+
+/* ---------- log sheet ---------- */
+function openLog() {
+  const t = todayISO();
+  form.date = (t >= '2026-01-01' && t <= '2026-12-31') ? t : '2026-01-15';
+  $('fDate').value = form.date;
+  renderForm();
+  $('logOverlay').classList.add('open');
+}
+function closeLog() { $('logOverlay').classList.remove('open'); }
+$('openLog').onclick = openLog;
+$('closeLog').onclick = closeLog;
+$('cancelLog').onclick = closeLog;
+$('fDate').onchange = e => form.date = e.target.value;
+$('fNote').oninput = e => form.note = e.target.value;
+$('fPhoto').onchange = e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  form.photoFile = file;
+  const r = new FileReader();
+  r.onload = () => { form.photoPreview = r.result; renderForm(); };
+  r.readAsDataURL(file);
+};
+
+function knownPals() {
+  const counts = palCounts();
+  const names = Object.keys(counts).sort((a,b) => counts[b]-counts[a]);
+  form.extraPals.forEach(p => { if (!names.includes(p)) names.push(p); });
+  if (!names.includes('Thoby')) names.unshift('Thoby');
+  return names.filter(p => p !== OWNER);
+}
+
+function renderForm() {
+  $('fShops').innerHTML = SHOPS.map((s,i) => {
+    const on = form.shop === s.name;
+    const span = i < 3 ? 'grid-column:span 2' : 'grid-column:span 3';
+    return '<button class="chip' + (on ? ' on' : '') + '" data-shop="' + esc(s.name) + '" style="' + span +
+      (on ? ';background:' + s.color + ';border-color:' + s.color : '') + '">' + esc(s.name) + '</button>';
+  }).join('');
+  $('fShops').querySelectorAll('[data-shop]').forEach(b =>
+    b.onclick = () => { form.shop = b.dataset.shop; renderForm(); });
+
+  const others = form.pals.filter(p => p !== 'Thoby');
+  const thobyOn = form.pals.includes('Thoby');
+  $('fPals').innerHTML =
+    '<button class="chip" data-pal="Thoby"' +
+      (thobyOn ? ' style="border-color:var(--accent);background:#e1f5ee"' : '') + '>Thoby' + (thobyOn ? ' ✓' : '') + '</button>' +
+    others.map(p => '<button class="chip" data-drop="' + esc(p) + '" ' +
+      'style="border-color:var(--accent);background:#e1f5ee">' + esc(p) + ' ×</button>').join('') +
+    '<span style="display:flex;flex:1;min-width:130px;gap:7px">' +
+      '<input class="field" id="palInput" list="palOptions" placeholder="add someone" autocomplete="off" style="flex:1;min-width:0;padding:8px 12px;font-size:13px">' +
+      '<datalist id="palOptions">' + knownPals().filter(p => p !== 'Thoby' && !form.pals.includes(p))
+        .map(p => '<option value="' + esc(p) + '"></option>').join('') + '</datalist>' +
+    '</span>';
+
+  $('fPals').querySelector('[data-pal]').onclick = () => {
+    form.pals = thobyOn ? form.pals.filter(x => x !== 'Thoby') : ['Thoby'].concat(form.pals);
+    renderForm();
+  };
+  $('fPals').querySelectorAll('[data-drop]').forEach(b => b.onclick = () => {
+    form.pals = form.pals.filter(x => x !== b.dataset.drop);
+    renderForm();
+  });
+  const palInput = $('palInput');
+  const commitPal = () => {
+    const n = palInput.value.trim();
+    if (!n) return;
+    if (n !== OWNER && !form.pals.includes(n)) {
+      form.pals.push(n);
+      if (!form.extraPals.includes(n)) form.extraPals.push(n);
+    }
+    palInput.value = '';
+    renderForm();
+    setTimeout(() => { const el = $('palInput'); if (el) el.focus(); }, 0);
+  };
+  palInput.onkeydown = e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); commitPal(); } };
+  palInput.onchange = commitPal;
+  palInput.onblur = commitPal;
+
+  const drop = $('fDrop');
+  if (form.photoPreview) {
+    drop.style.border = '1px solid var(--line)';
+    drop.style.background = '#fff';
+    drop.innerHTML = '<input type="file" accept="image/*" id="fPhoto" hidden><img src="' + form.photoPreview + '" alt="">';
+    $('photoHint').textContent = 'looks good — tap the photo to swap it';
+  } else {
+    drop.style.border = '';
+    drop.style.background = '';
+    drop.innerHTML = '<input type="file" accept="image/*" id="fPhoto" hidden>' +
+      '<div class="ring">◎</div><span class="cap">tap to shoot or upload</span>';
+    $('photoHint').textContent = 'saved to the soup gallery';
   }
+  $('fPhoto').onchange = e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    form.photoFile = file;
+    const r = new FileReader();
+    r.onload = () => { form.photoPreview = r.result; renderForm(); };
+    r.readAsDataURL(file);
+  };
+  $('fNote').value = form.note;
+}
 
+$('saveVisit').onclick = () => {
+  const d = form.date;
+  if (!d) { toast('pick a date'); return; }
+  if (!d.startsWith('2026')) { toast('2026 dates only'); return; }
+  if (d > todayISO()) { toast("that hasn't happened yet !"); return; }
+  if (!form.shop) { toast('pick a shop'); return; }
+  requireUnlock(doSaveVisit);
+};
 
-  function addPersonField(value) {
-    const wrap = document.getElementById('extraPeople');
-    const row = document.createElement('div');
-    row.className = 'extra-person-row';
-    row.style.marginBottom = '6px';
-    row.innerHTML = `<input type="text" placeholder="name" value="${value || ''}">
-      <button class="btn-icon" onclick="this.parentElement.remove()" aria-label="remove person">
-        <i class="ti ti-x" aria-hidden="true"></i></button>`;
-    wrap.appendChild(row);
-    row.querySelector('input').focus();
-  }
-
-  function getCompanions() {
-    const people = [];
-    if (document.getElementById('chkThoby').checked) people.push('Thoby');
-    document.querySelectorAll('#extraPeople input').forEach(inp => {
-      const v = inp.value.trim(); if (v) people.push(v);
+async function doSaveVisit() {
+  const btn = $('saveVisit');
+  btn.disabled = true; btn.textContent = 'saving…';
+  let photo_url = null;
+  try {
+    if (form.photoFile) {
+      const ext = (form.photoFile.name.split('.').pop() || 'jpg').toLowerCase();
+      const path = form.date + '-' + Date.now() + '.' + ext;
+      const up = await db.storage.from(PHOTO_BUCKET).upload(path, form.photoFile, {upsert:false});
+      if (up.error) throw up.error;
+      photo_url = db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+    }
+    const {error} = await db.from('visits').insert({
+      date: form.date, location: form.shop,
+      with: [OWNER].concat(form.pals.filter(p => p !== OWNER)),
+      note: form.note || null, photo_url
     });
-    return people;
-  }
-
-  function resetVisitForm() {
-    document.getElementById('vloc').value = 'West 4th';
-    document.getElementById('chkThoby').checked = true;
-    document.getElementById('extraPeople').innerHTML = '';
-    document.getElementById('submitBtn').disabled = false;
-    document.getElementById('submitBtn').textContent = '+ add visit';
-    const today = new Date().toISOString().slice(0,10);
-    document.getElementById('vdate').value = (today >= '2026-01-01' && today <= '2026-12-31') ? today : '2026-01-15';
-  }
-
-  function submitVisit() {
-    const d = document.getElementById('vdate').value;
-    const l = document.getElementById('vloc').value;
-    const companions = getCompanions();
-    if (!d) { alert('please pick a date'); return; }
-    if (!l) { alert('please select a location'); return; }
-    if (!d.startsWith('2026')) { alert('only 2026 dates allowed'); return; }
-    if (d > new Date().toISOString().slice(0,10)) { alert("date hasn't happened yet !"); return; }
-    if (evaUnlocked) { doSubmitVisit(d, l, companions); return; }
-    pendingVisit = { d, l, companions };
-    document.getElementById('pwInput').value = '';
-    document.getElementById('pwError').style.display = 'none';
-    document.getElementById('pwModal').classList.add('open');
-    setTimeout(() => document.getElementById('pwInput').focus(), 100);
-  }
-
-  async function doSubmitVisit(d, l, companions) {
-    const btn = document.getElementById('submitBtn');
-    btn.disabled = true; btn.textContent = 'saving…';
-    const { error } = await db.from('visits').insert({ date: d, location: l, with: companions });
-    if (error) { alert('error: ' + error.message); btn.disabled = false; btn.textContent = '+ add visit'; return; }
-    toast('visit added ✓');
-    resetVisitForm();
+    if (error) throw error;
+    toast('bowl logged ✓');
+    form = {date: todayISO(), shop:'West 4th', pals:['Thoby'], note:'', photoFile:null, photoPreview:null, extraPals: form.extraPals};
+    closeLog();
+    window.scrollTo({top:0, behavior:'smooth'});
     await loadAll();
+  } catch (err) {
+    toast('error: ' + (err.message || err));
   }
+  btn.disabled = false; btn.textContent = 'log it';
+}
 
-  function deleteVisit(date) {
-    if (evaUnlocked) { doDeleteVisit(date); return; }
-    pendingDeleteId = date;
-    document.getElementById('pwInput').value = '';
-    document.getElementById('pwError').style.display = 'none';
-    document.getElementById('pwModal').classList.add('open');
-    setTimeout(() => document.getElementById('pwInput').focus(), 100);
-  }
+/* ---------- bowl sheet ---------- */
+let sheetVisit = null, sheetNewPhoto = null;
 
-  async function doDeleteVisit(date) {
-    if (!confirm('delete this visit?')) return;
-    const { error } = await db.from('visits').delete().eq('date', date);
-    if (error) { alert('error: ' + error.message); return; }
-    toast('visit deleted');
-    await loadAll();
-  }
+function openSheet(id) {
+  const v = visits.find(x => String(keyOf(x)) === String(id));
+  if (!v) return;
+  sheetVisit = v; sheetNewPhoto = null;
+  $('sheetLoc').textContent = v.location;
+  $('sheetLoc').style.color = COLOR[v.location] || 'var(--ink)';
+  $('sheetMeta').textContent = fmt(v.date, {weekday:'short',month:'short',day:'numeric'}) + ' · ' + palsOf(v).join(', ');
+  $('sheetNote').textContent = v.note ? '"' + v.note + '"' : '';
+  $('sheetPhoto').innerHTML = v.photo_url
+    ? '<img src="' + esc(v.photo_url) + '" alt="">'
+    : '<span class="cap">no photo for this bowl</span>';
+  $('sheetEditWrap').style.display = 'block';
+  $('sheetSave').style.display = 'none';
+  $('sheetPhotoLabel').textContent = v.photo_url ? 'replace photo' : '+ add photo';
+  $('sheetNoteInput').value = v.note || '';
+  $('sheetNote').style.display = v.note ? 'block' : 'none';
+  $('sheetWrap').classList.add('open');
+}
 
-  async function submitRequest() {
-    const name = document.getElementById('rname').value.trim();
-    const dates = document.getElementById('rdates').value.trim();
-    const locs = Array.from(document.querySelectorAll('.loc-checks input:checked')).map(c => c.value).join(', ');
-    const message = document.getElementById('rmsg').value.trim();
-    if (!name) { alert('pls enter ur name'); return; }
-    if (!dates) { alert('pls enter date pref'); return; }
-    if (!locs) { alert('pls pick location pref'); return; }
-    const btn = document.getElementById('requestBtn');
-    btn.disabled = true; btn.textContent = 'sending…';
-    const { error } = await db.from('requests').insert({ name, dates, locations: locs, message, accepted: false });
-    if (error) { alert('error: ' + error.message); btn.disabled = false; btn.textContent = 'request soup'; return; }
-    toast('request sent ✓');
-    document.getElementById('rname').value = '';
-    document.getElementById('rdates').value = '';
-    document.getElementById('rmsg').value = '';
-    document.querySelectorAll('.loc-checks input').forEach(c => c.checked = false);
-    btn.disabled = false; btn.textContent = 'request soup';
-    await loadAll();
-  }
+$('sheetPhotoInput').onchange = e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  sheetNewPhoto = file;
+  const r = new FileReader();
+  r.onload = () => {
+    $('sheetPhoto').innerHTML = '<img src="' + r.result + '" alt="">';
+    $('sheetPhotoLabel').textContent = 'photo chosen';
+    $('sheetSave').style.display = 'block';
+  };
+  r.readAsDataURL(file);
+};
+$('sheetNoteInput').oninput = () => { $('sheetSave').style.display = 'block'; };
 
-  function openAccept(id) {
-    pendingAcceptId = id;
-    const today = new Date().toISOString().slice(0,10);
-    document.getElementById('confirmDate').value = (today >= '2026-01-01' && today <= '2026-12-31') ? today : '2026-05-24';
-    document.getElementById('acceptModal').classList.add('open');
-  }
-
-  function closeModal() {
-    document.getElementById('acceptModal').classList.remove('open');
-  }
-
-  function confirmAccept() {
-    const date = document.getElementById('confirmDate').value;
-    const location = document.getElementById('confirmLoc').value;
-    if (!date) { alert('please pick a date'); return; }
-    pendingConfirmDate = date;
-    pendingConfirmLocation = location;
-    const savedId = pendingAcceptId;
-    closeModal();
-    pendingAcceptId = savedId;
-    if (evaUnlocked) { doConfirmAccept(); return; }
-    document.getElementById('pwInput').value = '';
-    document.getElementById('pwError').style.display = 'none';
-    document.getElementById('pwModal').classList.add('open');
-    setTimeout(() => document.getElementById('pwInput').focus(), 100);
-  }
-
-  async function doConfirmAccept() {
-    if (!pendingAcceptId) { alert('something went wrong — please try again'); return; }
-    const { error } = await db.from('requests').update({
-      accepted: true,
-      accepted_date: pendingConfirmDate,
-      accepted_location: pendingConfirmLocation
-    }).eq('id', pendingAcceptId);
-    if (error) { alert('error: ' + error.message); return; }
-    toast('visit confirmed ✓');
-    pendingAcceptId = null; pendingConfirmDate = null; pendingConfirmLocation = null;
-    await loadAll();
-  }
-
-  function checkPassword() {
-    if (document.getElementById('pwInput').value === 'soupcity') {
-      evaUnlocked = true;
-      closePwModal();
-      if (pendingVisit) {
-        const v = pendingVisit; pendingVisit = null;
-        doSubmitVisit(v.d, v.l, v.companions);
-      } else if (pendingConfirmDate) {
-        doConfirmAccept();
-      } else if (pendingDeleteId) {
-        const id = pendingDeleteId; pendingDeleteId = null;
-        doDeleteVisit(id);
-      } else if (pendingRequestDeleteId) {
-        const id = pendingRequestDeleteId; pendingRequestDeleteId = null;
-        doDeleteRequest(id);
-      } else if (pendingFutureDeleteId) {
-        const id = pendingFutureDeleteId; pendingFutureDeleteId = null;
-        doDeleteFuture(id);
-      }
-    } else {
-      document.getElementById('pwError').style.display = 'block';
+$('sheetSave').onclick = () => requireUnlock(async () => {
+  const v = sheetVisit;
+  if (!v) return;
+  const btn = $('sheetSave');
+  btn.disabled = true; btn.textContent = 'saving…';
+  try {
+    const patch = {note: $('sheetNoteInput').value.trim() || null};
+    if (sheetNewPhoto) {
+      const ext = (sheetNewPhoto.name.split('.').pop() || 'jpg').toLowerCase();
+      const path = v.date + '-' + Date.now() + '.' + ext;
+      const up = await db.storage.from(PHOTO_BUCKET).upload(path, sheetNewPhoto, {upsert:false});
+      if (up.error) throw up.error;
+      patch.photo_url = db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
     }
-  }
-
-  function closePwModal() {
-    document.getElementById('pwModal').classList.remove('open');
-  }
-
-  function deleteRequest(id) {
-    if (evaUnlocked) { doDeleteRequest(id); return; }
-    pendingRequestDeleteId = id;
-    document.getElementById('pwInput').value = '';
-    document.getElementById('pwError').style.display = 'none';
-    document.getElementById('pwModal').classList.add('open');
-    setTimeout(() => document.getElementById('pwInput').focus(), 100);
-  }
-
-  async function doDeleteRequest(id) {
-    if (!confirm('dismiss this request?')) return;
-    const { error } = await db.from('requests').delete().eq('id', id);
-    if (error) { alert('error: ' + error.message); return; }
-    toast('request dismissed');
+    const q = db.from('visits').update(patch);
+    const {error} = v.id != null ? await q.eq('id', v.id) : await q.eq('date', v.date);
+    if (error) throw error;
+    toast('bowl updated ✓');
+    $('sheetWrap').classList.remove('open');
     await loadAll();
+  } catch (err) {
+    toast('error: ' + (err.message || err));
   }
+  btn.disabled = false; btn.textContent = 'save';
+});
+$('sheetDone').onclick = () => $('sheetWrap').classList.remove('open');
+$('sheetWrap').onclick = e => { if (e.target === $('sheetWrap')) $('sheetWrap').classList.remove('open'); };
 
-  function deleteFuture(id) {
-    if (evaUnlocked) { doDeleteFuture(id); return; }
-    pendingFutureDeleteId = id;
-    document.getElementById('pwInput').value = '';
-    document.getElementById('pwError').style.display = 'none';
-    document.getElementById('pwModal').classList.add('open');
-    setTimeout(() => document.getElementById('pwInput').focus(), 100);
-  }
+/* ---------- derived data ---------- */
+function sortedVisits() { return [...visits].sort((a,b) => a.date.localeCompare(b.date)); }
+function palCounts() {
+  const m = {};
+  visits.forEach(v => palsOf(v).forEach(p => m[p] = (m[p]||0)+1));
+  return m;
+}
+function shopCounts() {
+  const m = {};
+  visits.forEach(v => m[v.location] = (m[v.location]||0)+1);
+  return m;
+}
 
-  async function doDeleteFuture(id) {
-    if (!confirm('remove this upcoming visit?')) return;
-    const { error } = await db.from('requests').delete().eq('id', id);
-    if (error) { alert('error: ' + error.message); return; }
-    toast('upcoming visit removed');
-    await loadAll();
-  }
+/* ---------- render ---------- */
+function render() {
+  const sorted = sortedVisits();
+  const sc = shopCounts(), pc = palCounts();
+  const shopRank = Object.entries(sc).sort((a,b) => b[1]-a[1]);
+  const palRank = Object.entries(pc).sort((a,b) => b[1]-a[1]);
+  const weeks = Math.max(1, (endOfSpan() - START) / (7*864e5));
 
-  async function loadAll() {
-    const [vRes, rRes] = await Promise.all([
-      db.from('visits').select('*').order('date', { ascending: true }),
-      db.from('requests').select('*')
-    ]);
-    visits = vRes.data || [];
-    requests = rRes.data || [];
-    render();
-  }
+  $('sTotal').textContent = visits.length;
+  $('sBpw').textContent = visits.length ? (visits.length/weeks).toFixed(2) : '—';
+  $('sShop').textContent = shopRank.length ? shopRank[0][0] : '—';
+  $('sPal').textContent = palRank.length ? palRank[0][0] : '—';
 
-  function topCompanion(visits) {
-    const m = {};
-    visits.flatMap(v => Array.isArray(v.with) ? v.with : [])
-      .filter(n => n !== 'Eva')
-      .forEach(n => m[n] = (m[n]||0)+1);
-    return Object.entries(m).sort((a,b) => b[1]-a[1])[0] || [null,0];
-  }
-
-  function render() {
-    const n = visits.length;
-    document.getElementById('sTotalV').textContent = n;
-    if (n === 0) {
-      document.getElementById('sBpW').textContent = '—';
-      document.getElementById('sFaveLoc').textContent = '—';
-      document.getElementById('sFaveLocN').textContent = '';
-      document.getElementById('sFavePerson').textContent = '—';
-      document.getElementById('sFavePersonN').textContent = '';
-    } else {
-      const now = new Date(), start = new Date('2026-01-01');
-      const weeksElapsed = Math.max(1, (now-start)/(7*864e5));
-      document.getElementById('sBpW').textContent = (n/weeksElapsed).toFixed(1);
-      const locCount = {};
-      visits.forEach(v => locCount[v.location] = (locCount[v.location]||0)+1);
-      const [fl,fn] = Object.entries(locCount).sort((a,b)=>b[1]-a[1])[0];
-      document.getElementById('sFaveLoc').textContent = fl;
-      document.getElementById('sFaveLocN').textContent = fn+' visit'+(fn!==1?'s':'');
-      const [fp,fpn] = topCompanion(visits);
-      document.getElementById('sFavePerson').textContent = fp||'—';
-      document.getElementById('sFavePersonN').textContent = fpn ? fpn+' time'+(fpn!==1?'s':'') : '';
-    }
-
-    renderAllCharts();
-    renderRequests();
-    renderFuture();
-
-    const list = document.getElementById('visitList');
-    if (!visits.length) { list.innerHTML = '<p class="empty">no visits yet</p>'; return; }
-    list.innerHTML = [...visits].reverse().map(v => {
-      const d = new Date(v.date+'T12:00:00');
-      const ds = d.toLocaleDateString('en-CA',{month:'short',day:'numeric'});
-      const companions = (Array.isArray(v.with) ? v.with : []).join(', ');      return `<div class="visit-row">
-        <div><div class="visit-loc">${v.location}</div><div class="visit-meta">${ds} · ${companions}</div></div>
-        <div class="visit-actions">
-          <button class="btn-action del" onclick="deleteVisit('${v.date}')"><i class="ti ti-trash"></i></button>
-        </div>
-      </div>`;
+  // timeline
+  const tl = $('timeline');
+  tl.innerHTML = '<div style="position:absolute;left:0;right:0;top:16px;height:1px;background:rgba(0,0,0,.12)"></div>' +
+    sorted.map(v => {
+      const r = 6;
+      return '<button data-visit="' + esc(keyOf(v)) + '" title="' + esc(v.location + ' · ' + fmt(v.date) + ' · ' + palsOf(v).join(', ')) + '" ' +
+        'style="position:absolute;left:' + pct(v.date) + '%;top:' + (16-r) + 'px;width:' + (r*2) + 'px;height:' + (r*2) +
+        'px;border-radius:50%;background:' + (COLOR[v.location]||'#999') + '"></button>';
     }).join('');
-  }
 
-  function renderRequests() {
-    const open = requests.filter(r => !r.accepted);
-    const card = document.getElementById('requestsCard');
-    const list = document.getElementById('requestList');
-    if (!open.length) { card.style.display = 'none'; return; }
-    card.style.display = 'block';
-    list.innerHTML = open.map(r => {
-      const msgLine = r.message ? `<div class="request-msg">"${r.message}"</div>` : '';
-      return `<div class="request-card">
-        <div class="request-name">${r.name}</div>
-        <div class="request-meta">dates: ${r.dates}<br>locations: ${r.locations}</div>
-        ${msgLine}
-        <div class="request-actions">
-          <button class="btn-action accept" onclick="openAccept('${r.id}')"><i class="ti ti-check"></i> accept</button>
-          <button class="btn-action del" onclick="deleteRequest('${r.id}')"><i class="ti ti-trash"></i> dismiss</button>
-        </div>
-      </div>`;
-    }).join('');
-  }
+  $('ticks').innerHTML =
+    '<span class="cap" style="position:absolute;left:0">jan</span>' +
+    ['2026-03-01','2026-05-01','2026-07-01'].filter(d => pct(d) > 4 && pct(d) < 94).map(d =>
+      '<span class="cap" style="position:absolute;left:' + pct(d) + '%;transform:translateX(-50%)">' +
+      fmt(d, {month:'short'}).toLowerCase() + '</span>').join('') +
+    '<span class="cap" style="position:absolute;right:0">' + fmt(todayISO(), {month:'short'}).toLowerCase() + '</span>';
 
-  function renderFuture() {
-    const accepted = requests.filter(r => r.accepted === true);
-    const card = document.getElementById('futureCard');
-    const list = document.getElementById('futureList');
-    if (!accepted.length) { card.style.display = 'none'; return; }
-    card.style.display = 'block';
-    list.innerHTML = accepted.map(r => {
-      const d = new Date(r.accepted_date+'T12:00:00');
-      const ds = d.toLocaleDateString('en-CA',{month:'short',day:'numeric'});
-      return `<div class="future-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-        <div>
-          <div class="future-loc">${r.accepted_location}</div>
-          <div class="future-meta">${ds} · requested by ${r.name}</div>
-        </div>
-        <button class="btn-action del" onclick="deleteFuture('${r.id}')" style="flex-shrink:0;color:var(--amber);border-color:var(--amber);">
-          <i class="ti ti-trash"></i>
-        </button>
-      </div>`;
-    }).join('');
-  }
+  // month stacks
+  const curMonth = new Date(todayISO()+'T12:00:00').getMonth();
+  const byMonth = Array.from({length:12}, (_,mi) => visits.filter(v => new Date(v.date+'T12:00:00').getMonth() === mi));
+  const tallest = Math.max(3, ...byMonth.map(m => m.length));
+  const blockH = Math.max(5, Math.floor((104 - 2*(tallest-1))/tallest));
+  $('months').innerHTML = Array.from({length:12}, (_,mi) => {
+    const inM = byMonth[mi];
+    const h = blockH;
+    if (!inM.length) return '<div style="flex:1;border-bottom:1px solid rgba(0,0,0,.1)"></div>';
+    return '<div style="flex:1;display:flex;flex-direction:column;gap:2px;justify-content:flex-end">' +
+      inM.map(v => '<div title="' + esc(v.location + ' · ' + fmt(v.date)) + '" style="height:' + h +
+        'px;background:' + (COLOR[v.location]||'#999') + ';border-radius:3px"></div>').join('') + '</div>';
+  }).join('');
+  $('monthLabels').innerHTML = 'jfmamjjasond'.split('').map((l,i) =>
+    '<span class="cap" style="flex:1;text-align:center' + (i > curMonth ? ';opacity:.35' : '') + '">' + l + '</span>').join('');
 
-  function renderAllCharts() {
-    const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
-    const textColor = isDark ? '#b4b2a9' : '#5f5e5a';
-    const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)';
-    const surface2 = isDark ? '#2e2e2b' : '#f0eeea';
-    const surfaceColor = isDark ? '#242422' : '#ffffff';
-    const sorted = [...visits].sort((a,b) => a.date.localeCompare(b.date));
-    const LOC_COLORS = {
-      'West 4th':   isDark ? '#5dcaa5' : '#0f6e56',
-      'North Van':  isDark ? '#FAC775' : '#BA7517',
-      'Kerrisdale': isDark ? '#85B7EB' : '#185FA5',
-      'Robson':     isDark ? '#F09595' : '#A32D2D',
+  const legendHTML = size => SHOPS.map(s =>
+    '<span class="cap" style="display:flex;align-items:center;gap:5px"><span class="dot" style="width:' + size +
+    'px;height:' + size + 'px;background:' + s.color + '"></span>' + s.short + '</span>').join('');
+  $('legend').innerHTML = legendHTML(8);
+  $('legend2').innerHTML = legendHTML(7);
+
+  const maxShop = shopRank.length ? shopRank[0][1] : 1;
+  $('shopBars').innerHTML = SHOPS.map(s => {
+    const n = sc[s.name] || 0;
+    return '<div class="row"><div style="width:74px;font-size:12.5px">' + esc(s.name) + '</div>' +
+      '<div class="track"><div style="width:' + Math.round((n/maxShop)*100) + '%;background:' + s.color + '"></div></div>' +
+      '<div class="hd" style="width:16px;text-align:right;font-size:13px">' + n + '</div></div>';
+  }).join('');
+
+  // latest
+  const latest = sorted[sorted.length-1];
+  $('latest').innerHTML = !latest ? '<div style="font-size:13px;color:var(--mid)">no bowls yet</div>' :
+    '<button data-visit="' + esc(keyOf(latest)) + '" style="display:flex;gap:12px;align-items:center;width:100%;text-align:left">' +
+      '<div class="thumb" style="width:78px;height:78px;flex:none">' +
+        (latest.photo_url ? '<img src="' + esc(latest.photo_url) + '" alt="">' : '<span class="cap">bowl<br>photo</span>') +
+      '</div><div><div class="hd" style="font-size:19px;line-height:1.2;color:' + (COLOR[latest.location]||'var(--ink)') + '">' +
+      esc(latest.location) + '</div><div style="font-size:12.5px;color:var(--mid);margin-top:4px">' +
+      fmt(latest.date) + ' · ' + esc(palsOf(latest).join(', ')) + '</div>' +
+      (latest.note ? '<div style="font-size:12.5px;color:var(--mid);margin-top:2px">' + esc(latest.note) + '</div>' : '') +
+      '</div></button>';
+
+  // friends
+  if (!selectedPal || !pc[selectedPal]) selectedPal = palRank[0] ? palRank[0][0] : null;
+  $('stripMonths').innerHTML = 'jfmamjjasond'.split('').slice(0, curMonth+1).map(l =>
+    '<span class="cap" style="flex:1;text-align:center">' + l + '</span>').join('');
+  $('stripMonths').style.marginLeft = '72px';
+  $('legend2').style.marginLeft = '72px';
+  $('strips').innerHTML = palRank.map(([name]) =>
+    '<div style="display:flex;align-items:center;margin-bottom:8px" data-pal="' + esc(name) + '">' +
+      '<div style="width:66px;font-size:11px;padding-right:6px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:' +
+      (name === selectedPal ? 'var(--accent)' : 'var(--ink)') + '">' + esc(name) + '</div><div class="strip">' +
+      sorted.filter(v => palsOf(v).includes(name)).map(v =>
+        '<div title="' + esc(fmt(v.date) + ' · ' + v.location) + '" style="left:' + pct(v.date) +
+        '%;background:' + (COLOR[v.location]||'#999') + '"></div>').join('') +
+    '</div></div>').join('');
+
+  $('palHeading').textContent = selectedPal ? selectedPal + ' · ' + pc[selectedPal] + ' bowls' : 'no pals yet';
+  $('palVisits').innerHTML = !selectedPal ? '' :
+    sorted.filter(v => palsOf(v).includes(selectedPal)).reverse().slice(0,6).map(v =>
+      '<button data-visit="' + esc(keyOf(v)) + '" class="row" style="width:100%;text-align:left">' +
+      '<span class="dot" style="width:8px;height:8px;background:' + (COLOR[v.location]||'#999') + '"></span>' +
+      '<span style="font-size:13px;flex:1">' + esc(v.location) + '</span>' +
+      '<span class="cap">' + day(v.date) + '</span></button>').join('');
+
+  // gallery
+  const withPhotos = sorted.filter(v => v.photo_url);
+  const filtered = (galleryFilter === 'all' ? withPhotos : withPhotos.filter(v => v.location === galleryFilter)).slice().reverse();
+  $('galleryCount').textContent = filtered.length + ' bowls';
+  $('galleryFilters').innerHTML = [{n:'all',l:'all'}].concat(SHOPS.map(s => ({n:s.name,l:s.name}))).map(f =>
+    '<button class="pill' + (galleryFilter === f.n ? ' on' : '') + '" data-filter="' + esc(f.n) + '">' + esc(f.l) + '</button>').join('');
+  $('galleryGrid').innerHTML = filtered.length ? filtered.map(v =>
+    '<button data-visit="' + esc(keyOf(v)) + '" style="text-align:left;width:100%">' +
+      '<div class="thumb" style="aspect-ratio:1"><img src="' + esc(v.photo_url) + '" alt=""></div><div class="row" style="gap:5px;margin-top:6px"><span class="dot" style="width:7px;height:7px;background:' +
+      (COLOR[v.location]||'#999') + '"></span><span class="cap">' + esc(v.location.toLowerCase()) + ' · ' + day(v.date) +
+      '</span></div></button>').join('') :
+    '<div style="grid-column:1/-1;font-size:13px;color:var(--mid)">no photos yet — add one when you log a bowl</div>';
+
+  // requests
+  const open = requests.filter(r => !r.accepted);
+  const upcoming = requests.filter(r => r.accepted === true);
+  $('openCount').textContent = 'open · ' + open.length;
+  $('openList').innerHTML = open.length ? open.map(r =>
+    '<div style="border:1px solid rgba(0,0,0,.12);border-radius:10px;padding:14px;background:#fff">' +
+      '<div style="font-size:15px;font-weight:500">' + esc(r.name) + '</div>' +
+      '<div style="font-size:12.5px;color:var(--mid);margin-top:6px;line-height:1.6">' + esc(r.dates) + '<br>' + esc(r.locations) + '</div>' +
+      (r.message ? '<div style="font-size:12.5px;color:var(--mid);margin-top:6px;font-style:italic">"' + esc(r.message) + '"</div>' : '') +
+      '<div style="display:flex;gap:8px;margin-top:14px">' +
+        '<button class="pill" data-accept="' + esc(r.id) + '" style="background:var(--accent);color:#fff;border-color:var(--accent);padding:8px 14px;font-size:12.5px">accept</button>' +
+        '<button class="pill" data-dismiss="' + esc(r.id) + '" style="padding:8px 14px;font-size:12.5px">dismiss</button>' +
+      '</div></div>').join('') :
+    '<div style="font-size:12.5px;color:var(--mid)">no open requests</div>';
+
+  $('upcomingSection').style.display = upcoming.length ? 'block' : 'none';
+  $('upcomingList').innerHTML = upcoming.map(r =>
+    '<div style="border:1px solid var(--nv);background:#faeeda;border-radius:10px;padding:14px;display:flex;align-items:center;justify-content:space-between">' +
+      '<div><div class="hd" style="font-size:18px;line-height:1.2;color:var(--nv)">' + esc(r.accepted_location || '') + '</div>' +
+      '<div style="font-size:12.5px;color:var(--mid);margin-top:4px">' +
+      (r.accepted_date ? fmt(r.accepted_date) : 'tbd') + ' · requested by ' + esc(r.name) + '</div></div>' +
+      '<button class="cap" data-unfuture="' + esc(r.id) + '" style="color:var(--nv)">remove</button></div>').join('');
+
+  const pastAll = sorted.slice().reverse();
+  const pastShown = showAllPast ? pastAll : pastAll.slice(0,7);
+  $('pastCount').textContent = 'past visits · ' + visits.length;
+  $('pastList').innerHTML = pastShown.map(v =>
+    '<div class="listrow"><span class="dot" style="width:8px;height:8px;background:' + (COLOR[v.location]||'#999') + '"></span>' +
+    '<button data-visit="' + esc(keyOf(v)) + '" style="flex:1;text-align:left">' +
+      '<div style="font-size:13.5px;font-weight:500">' + esc(v.location) + '</div>' +
+      '<div style="font-size:11.5px;color:var(--mid);margin-top:2px">' + esc(palsOf(v).join(', ')) + '</div></button>' +
+    '<span class="cap">' + day(v.date) + '</span>' +
+    '<button class="del" data-delvisit="' + esc(keyOf(v)) + '">del</button></div>').join('') ||
+    '<div style="font-size:13px;color:var(--mid)">no visits yet</div>';
+  $('pastToggle').textContent = pastAll.length > 7 ? (showAllPast ? 'show fewer' : 'show all ' + pastAll.length) : '';
+
+  wireDynamic();
+  syncNav();
+}
+
+function wireDynamic() {
+  document.querySelectorAll('[data-visit]').forEach(b => b.onclick = () => openSheet(b.dataset.visit));
+  document.querySelectorAll('#strips [data-pal]').forEach(b => b.onclick = () => { selectedPal = b.dataset.pal; render(); });
+  document.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { galleryFilter = b.dataset.filter; render(); });
+  document.querySelectorAll('[data-accept]').forEach(b => b.onclick = () => requireUnlock(() => acceptRequest(b.dataset.accept)));
+  document.querySelectorAll('[data-dismiss]').forEach(b => b.onclick = () => requireUnlock(() => deleteRequest(b.dataset.dismiss, 'request dismissed')));
+  document.querySelectorAll('[data-unfuture]').forEach(b => b.onclick = () => requireUnlock(() => deleteRequest(b.dataset.unfuture, 'upcoming removed')));
+  document.querySelectorAll('[data-delvisit]').forEach(b => b.onclick = () => requireUnlock(() => deleteVisit(b.dataset.delvisit)));
+  $('pastToggle').onclick = () => { showAllPast = !showAllPast; render(); };
+}
+
+async function acceptRequest(id) {
+  const r = requests.find(x => String(x.id) === String(id));
+  if (!r) return;
+  const date = prompt('confirmed date (YYYY-MM-DD)', todayISO());
+  if (!date) return;
+  const first = (r.locations || '').split(',')[0].trim();
+  const location = prompt('confirmed shop', first || 'West 4th');
+  if (!location) return;
+  const {error} = await db.from('requests').update({accepted:true, accepted_date:date, accepted_location:location}).eq('id', id);
+  if (error) { toast('error: ' + error.message); return; }
+  toast('visit confirmed ✓');
+  await loadAll();
+}
+async function deleteRequest(id, msg) {
+  const {error} = await db.from('requests').delete().eq('id', id);
+  if (error) { toast('error: ' + error.message); return; }
+  toast(msg);
+  await loadAll();
+}
+async function deleteVisit(id) {
+  if (!confirm('delete this visit?')) return;
+  const v = visits.find(x => String(keyOf(x)) === String(id));
+  const q = db.from('visits').delete();
+  const {error} = v && v.id != null ? await q.eq('id', v.id) : await q.eq('date', id);
+  if (error) { toast('error: ' + error.message); return; }
+  toast('visit deleted');
+  await loadAll();
+}
+
+/* ---------- request form ---------- */
+let askShops = [];
+$('askToggle').onclick = () => {
+  const f = $('askForm');
+  const open = f.style.display === 'none';
+  f.style.display = open ? 'block' : 'none';
+  $('askToggle').textContent = open ? 'close' : '+ ask for soup';
+  if (open) renderAskShops();
+};
+function renderAskShops() {
+  $('askShops').innerHTML = SHOPS.map((s,i) =>
+    '<button class="pill" data-ask="' + esc(s.name) + '" style="' + (i < 3 ? 'grid-column:span 2' : 'grid-column:span 3') +
+    (askShops.includes(s.name) ? ';background:' + s.color + ';color:#fff;border-color:' + s.color : '') +
+    '">' + esc(s.name) + '</button>').join('');
+  $('askShops').querySelectorAll('[data-ask]').forEach(b => b.onclick = () => {
+    const n = b.dataset.ask;
+    askShops = askShops.includes(n) ? askShops.filter(x => x !== n) : askShops.concat(n);
+    renderAskShops();
+  });
+}
+$('askSend').onclick = async () => {
+  const name = $('askName').value.trim(), dates = $('askDates').value.trim(), message = $('askMsg').value.trim();
+  if (!name) { toast('pls enter ur name'); return; }
+  if (!dates) { toast('pls enter date pref'); return; }
+  if (!askShops.length) { toast('pls pick a shop'); return; }
+  const btn = $('askSend');
+  btn.disabled = true; btn.textContent = 'sending…';
+  const {error} = await db.from('requests').insert({name, dates, locations: askShops.join(', '), message, accepted:false});
+  btn.disabled = false; btn.textContent = 'send request';
+  if (error) { toast('error: ' + error.message); return; }
+  toast('request sent ✓');
+  $('askName').value = ''; $('askDates').value = ''; $('askMsg').value = '';
+  askShops = []; renderAskShops();
+  $('askForm').style.display = 'none'; $('askToggle').textContent = '+ ask for soup';
+  await loadAll();
+};
+
+/* ---------- load ---------- */
+async function loadAll() {
+  const [v, r] = await Promise.all([
+    db.from('visits').select('*').order('date', {ascending:true}),
+    db.from('requests').select('*')
+  ]);
+  visits = v.data || [];
+  requests = r.data || [];
+  render();
+}
+
+db.channel('all-changes')
+  .on('postgres_changes', {event:'*', schema:'public', table:'visits'}, () => loadAll())
+  .on('postgres_changes', {event:'*', schema:'public', table:'requests'}, () => loadAll())
+  .subscribe();
+
+form.date = todayISO();
+loadAll();
+
+/* ---------- palette tweaks (only with ?tweaks=1 in the URL) ---------- */
+if (new URLSearchParams(location.search).has('tweaks')) {
+  const panel = document.createElement('div');
+  panel.style.cssText = 'position:fixed;top:12px;right:12px;z-index:90;width:212px;background:#fffdf8;' +
+    'border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.14);font-size:12px';
+  panel.innerHTML =
+    '<div class="cap" style="margin-bottom:10px">shop colors</div>' +
+    '<div id="twPresets" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px"></div>' +
+    '<div id="twRows" style="display:flex;flex-direction:column;gap:7px"></div>' +
+    '<button id="twCopy" style="width:100%;margin-top:12px;padding:8px;border:1px solid var(--line);border-radius:8px;font-size:11.5px">copy css</button>';
+  document.body.appendChild(panel);
+
+  const current = () => SHOPS.map(s => s.color);
+  const persist = colors => { try { localStorage.setItem('soup-palette', JSON.stringify(colors)); } catch (e) {} };
+
+  function drawPanel() {
+    panel.querySelector('#twPresets').innerHTML = Object.entries(PALETTES).map(([k,p]) =>
+      '<button data-preset="' + k + '" style="display:flex;align-items:center;gap:3px;padding:4px 7px;border:1px solid var(--line);border-radius:99px;font-size:10.5px">' +
+      p.colors.map(c => '<span style="width:7px;height:7px;border-radius:50%;background:' + c + '"></span>').join('') +
+      '<span style="margin-left:3px">' + p.label + '</span></button>').join('');
+    panel.querySelector('#twRows').innerHTML = SHOPS.map((s,i) =>
+      '<label style="display:flex;align-items:center;gap:8px">' +
+      '<input type="color" data-i="' + i + '" value="' + s.color + '" style="width:26px;height:22px;border:none;background:none;padding:0">' +
+      '<span style="flex:1">' + s.name + '</span></label>').join('');
+
+    panel.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
+      const colors = PALETTES[b.dataset.preset].colors.slice();
+      applyPalette(colors); persist(colors); drawPanel(); render();
+    });
+    panel.querySelectorAll('input[data-i]').forEach(inp => inp.oninput = () => {
+      const colors = current();
+      colors[+inp.dataset.i] = inp.value;
+      applyPalette(colors); persist(colors); render();
+    });
+    panel.querySelector('#twCopy').onclick = () => {
+      const css = SHOPS.map(s => s.var + ':' + s.color + ';').join(' ');
+      navigator.clipboard.writeText(css).then(() => toast('css copied'), () => toast(css));
     };
-
-    const bubbleWrap = document.getElementById('bubbleWrap');
-    bubbleWrap.innerHTML = ''; bubbleWrap.style.position = 'relative';
-    const today = new Date(); today.setHours(12,0,0,0);
-    const startDate = new Date('2026-01-01');
-    const endDate = today > new Date('2026-12-31') ? new Date('2026-12-31') : today;
-    const W = bubbleWrap.clientWidth || 560;
-    const H = 80, PAD_L=8, PAD_R=8, PAD_TOP=22, PAD_BOT=16;
-    const plotW = W-PAD_L-PAD_R;
-    const midY = PAD_TOP+(H-PAD_TOP-PAD_BOT)/2;
-    const dateToX = d => PAD_L+((new Date(d+'T12:00:00')-startDate)/(endDate-startDate))*plotW;
-    let tickHtml='';
-    for (let m=0;m<12;m++){
-      const td=new Date(2026,m,1); if(td>endDate)break;
-      const x=PAD_L+((td-startDate)/(endDate-startDate))*plotW;
-      tickHtml+=`<text x="${x}" y="${PAD_TOP-6}" text-anchor="middle" font-size="10" fill="${textColor}">${td.toLocaleDateString('en-CA',{month:'short'})}</text>`;
-    }
-    const dots=[];
-    let circlesHtml=`<line x1="${PAD_L}" y1="${midY}" x2="${W-PAD_R}" y2="${midY}" stroke="${gridColor}" stroke-width="1"/>`;
-    sorted.forEach(v=>{
-      if(new Date(v.date+'T12:00:00')>endDate)return;
-      const companions=Array.isArray(v.with)?v.with:[];
-      const r=Math.max(5,Math.min(13,4+companions.length*1.8));
-      const x=dateToX(v.date);
-      const color=LOC_COLORS[v.location]||textColor;
-      dots.push({x,y:midY,r,date:v.date,location:v.location,companions});
-      circlesHtml+=`<circle cx="${x}" cy="${midY}" r="${r}" fill="${color}" fill-opacity="0.85"/>`;
-    });
-    const svgEl=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svgEl.setAttribute('width','100%'); svgEl.setAttribute('height',H);
-    svgEl.setAttribute('viewBox',`0 0 ${W} ${H}`); svgEl.style.display='block';
-    svgEl.innerHTML=tickHtml+circlesHtml;
-    bubbleWrap.appendChild(svgEl);
-    const tip=document.createElement('div');
-    tip.style.cssText=`position:absolute;pointer-events:none;display:none;background:${surfaceColor};border:0.5px solid ${gridColor};border-radius:8px;padding:7px 10px;font-size:12px;color:${textColor};line-height:1.5;white-space:nowrap;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,0.12);`;
-    bubbleWrap.appendChild(tip);
-    svgEl.addEventListener('mousemove',e=>{
-      const rect=svgEl.getBoundingClientRect();
-      const mx=(e.clientX-rect.left)*(W/rect.width), my=(e.clientY-rect.top)*(H/rect.height);
-      let hit=null;
-      dots.forEach(d=>{if(Math.sqrt((mx-d.x)**2+(my-d.y)**2)<=d.r+3)hit=d;});
-      if(hit){
-        const ds=new Date(hit.date+'T12:00:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'});
-        const pals = hit.companions.join(', ');        tip.innerHTML=`<strong style="color:${LOC_COLORS[hit.location]||textColor}">${hit.location}</strong><br>${ds}<br>${pals}`;
-        tip.style.display='block';
-        const bRect=bubbleWrap.getBoundingClientRect();
-        tip.style.left=((hit.x/W*rect.width)+(rect.left-bRect.left)+10)+'px';
-        tip.style.top='0px'; svgEl.style.cursor='pointer';
-      } else { tip.style.display='none'; svgEl.style.cursor='default'; }
-    });
-    svgEl.addEventListener('mouseleave',()=>{tip.style.display='none';});
-    let legendHtml=`<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;font-size:11px;color:${textColor};">`;
-    Object.entries(LOC_COLORS).forEach(([loc,col])=>{legendHtml+=`<span style="display:flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:50%;background:${col};display:inline-block;"></span>${loc}</span>`;});
-    legendHtml+='</div>';
-    bubbleWrap.insertAdjacentHTML('beforeend',legendHtml);
-
-    if(locChart){locChart.destroy();locChart=null;}
-    const locs=['West 4th','North Van','Kerrisdale','Robson'];
-    locChart=new Chart(document.getElementById('locChart'),{
-      type:'bar',
-      data:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],datasets:locs.map(loc=>({
-        label:loc,
-        data:Array.from({length:12},(_,mi)=>visits.filter(v=>v.location===loc&&new Date(v.date+'T12:00:00').getMonth()===mi).length),
-        backgroundColor:LOC_COLORS[loc],borderRadius:3,borderSkipped:false
-      }))},
-      options:{responsive:true,maintainAspectRatio:false,
-        plugins:{legend:{display:true,position:'bottom',labels:{color:textColor,font:{size:11},boxWidth:9,padding:10,usePointStyle:true,pointStyle:'circle'}}},
-        scales:{
-          x:{stacked:true,ticks:{color:textColor,font:{size:11}},grid:{color:gridColor}},
-          y:{stacked:true,beginAtZero:true,title:{display:true,text:'visits',color:textColor,font:{size:11}},ticks:{color:textColor,font:{size:11},stepSize:1,callback:v=>Number.isInteger(v)?v:''},grid:{color:gridColor}}
-        }
-      }
-    });
-
-    const stripWrap=document.getElementById('stripWrap');
-    const personCount={};
-    visits.forEach(v=>(Array.isArray(v.with)?v.with:[]).forEach(p=>personCount[p]=(personCount[p]||0)+1));
-    const people=Object.keys(personCount).sort((a,b)=>personCount[b]-personCount[a]);
-    const mLabels=['J','F','M','A','M','J','J','A','S','O','N','D'];
-    let html='<div style="font-size:11px;">';
-    html+=`<div style="display:flex;margin-bottom:5px;margin-left:76px;">`;
-    mLabels.forEach(m=>{html+=`<div style="flex:1;text-align:center;color:${textColor};">${m}</div>`;});
-    html+='</div>';
-    people.forEach(person=>{
-      const personVisits=sorted.filter(v=>(Array.isArray(v.with)?v.with:[]).includes(person));
-      html+=`<div style="display:flex;align-items:center;margin-bottom:7px;">`;
-      html+=`<div style="width:72px;font-size:11px;color:${textColor};flex-shrink:0;padding-right:6px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${person}">${person}</div>`;
-      html+=`<div style="flex:1;position:relative;height:14px;background:${surface2};border-radius:3px;">`;
-      personVisits.forEach(v=>{
-        const d=new Date(v.date+'T12:00:00');
-        const pct=Math.floor((d-new Date('2026-01-01'))/864e5)/364*100;
-        const col=LOC_COLORS[v.location]||textColor;
-        const others=(Array.isArray(v.with)?v.with:[]).filter(p=>p!==person).join(', ');
-        html+=`<div title="${v.date} · ${v.location}${others?' · with '+others:''}" style="position:absolute;left:${pct}%;top:50%;transform:translate(-50%,-50%);width:7px;height:7px;border-radius:50%;background:${col};"></div>`;
-      });
-      html+='</div></div>';
-    });
-    if (people.length === 0) { html += `<p style="color:${textColor};font-size:12px;text-align:center;padding:1rem 0;">no companions yet</p>`; }
-    html+=`<div style="margin-top:6px;font-size:11px;color:${textColor};display:flex;flex-wrap:wrap;gap:8px;margin-left:76px;">`;
-    Object.entries(LOC_COLORS).forEach(([loc,col])=>{html+=`<span style="display:flex;align-items:center;gap:3px;"><span style="width:7px;height:7px;border-radius:50%;background:${col};display:inline-block;"></span>${loc}</span>`;});
-    html+='</div></div>';
-    stripWrap.innerHTML=html;
   }
-
-  db.channel('all-changes')
-    .on('postgres_changes',{event:'*',schema:'public',table:'visits'},()=>loadAll())
-    .on('postgres_changes',{event:'*',schema:'public',table:'requests'},()=>loadAll())
-    .subscribe();
-
-  const today2 = new Date().toISOString().slice(0,10);
-  document.getElementById('vdate').value = (today2>='2026-01-01'&&today2<='2026-12-31')?today2:'2026-01-15';
-  loadAll();
+  drawPanel();
+}
 </script>
 </body>
 </html>

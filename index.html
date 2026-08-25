@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>soup series '26</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,10 +12,12 @@
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   :root{
-    --paper:#faf7f0; --desk:#efe9dd; --card:#fff; --tint:#f0eae0;
-    --ink:#1c1a17; --mid:#7a756c; --rule:rgba(0,0,0,.09); --line:rgba(0,0,0,.14);
-    --accent:#0f6e56;
-    --w4:#3F9276; --ms:#9578C4; --kd:#7FA8E8; --rb:#C4736E; --nv:#D2A24C;
+    --paper:#16150f; --desk:#0d0c08; --card:#1f1e16; --tint:#26241b;
+    --ink:#f2eee2; --mid:#8d887a; --rule:rgba(255,255,255,.09); --line:rgba(255,255,255,.16);
+    --field:#1f1e16; --nav:#1a1912; --track:rgba(255,255,255,.09);
+    --hatchA:#262418; --hatchB:#2e2b1d; --tintaccent:#1d3a31; --dash:rgba(255,255,255,.22);
+    --accent:#5dcaa5; --onaccent:#12241d;
+    --w4:#5DBE9C; --ms:#AE93D8; --kd:#87B4F0; --rb:#DC8E88; --nv:#E0B45F;
   }
   html{background:var(--desk);-webkit-text-size-adjust:100%}
   body{font-family:Karla,-apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);
@@ -26,59 +29,59 @@
   .cap{font:500 9px/1 'JetBrains Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--mid)}
   .sec{padding:18px 22px;border-bottom:1px solid var(--rule)}
   .pagetop{border-top:9px solid var(--desk)}
-  .field{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14.5px;outline:none}
-  .field:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,110,86,.12)}
-  .chip{padding:8px 13px;border-radius:99px;font-size:13px;border:1px solid var(--line);background:#fff}
-  .chip.on{color:#fff}
+  .field{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:8px;background:var(--field);font-size:14.5px;outline:none}
+  .field:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(93,202,165,.18)}
+  .chip{padding:8px 13px;border-radius:99px;font-size:13px;border:1px solid var(--line);background:var(--card)}
+  .chip.on{color:var(--onaccent)}
   .pill{padding:6px 11px;border-radius:99px;font-size:11.5px;border:1px solid var(--line);background:none;flex:none}
-  .pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .pill.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
   .row{display:flex;align-items:center;gap:10px}
   .dot{border-radius:50%;flex:none}
-  .track{flex:1;height:9px;border-radius:99px;background:rgba(0,0,0,.06);overflow:hidden}
+  .track{flex:1;height:9px;border-radius:99px;background:var(--track);overflow:hidden}
   .track>div{height:100%;border-radius:99px}
-  .thumb{border-radius:6px;background:repeating-linear-gradient(45deg,#e9e3d6 0 6px,#f3eee4 6px 12px);
+  .thumb{border-radius:6px;background:repeating-linear-gradient(45deg,var(--hatchA) 0 6px,var(--hatchB) 6px 12px);
     display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
   .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-  .btn{width:100%;padding:14px;border-radius:10px;background:var(--accent);color:#fff;font-size:15px}
-  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);width:auto;padding:14px 18px}
+  .btn{width:100%;padding:14px;border-radius:10px;background:var(--accent);color:var(--onaccent);font-weight:500;font-size:15px}
+  .btn.ghost{background:var(--card);font-weight:400;border:1px solid var(--line);color:var(--ink);width:auto;padding:14px 18px}
   nav{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;height:68px;
-    padding:0 18px calc(0px + env(safe-area-inset-bottom));background:#fffdf8;border-top:1px solid var(--rule);
+    padding:0 18px calc(0px + env(safe-area-inset-bottom));background:var(--nav);border-top:1px solid var(--rule);
     display:flex;align-items:center;justify-content:space-around;z-index:30}
   nav button{display:flex;flex-direction:column;align-items:center;gap:4px}
   nav .cap{color:var(--mid)}
   nav button[aria-current="true"] .cap{color:var(--ink)}
-  .fab{width:46px;height:46px;border-radius:50%;background:var(--accent);color:#fff;
+  .fab{width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--onaccent);
     display:flex;align-items:center;justify-content:center;font-size:26px;flex:none;
     font-family:'Instrument Serif',serif}
   .overlay{position:fixed;inset:0;z-index:45;background:var(--paper);max-width:430px;margin:0 auto;
     overflow-y:auto;display:none;padding-bottom:40px}
   .overlay.open{display:block}
-  .sheetwrap{position:fixed;inset:0;z-index:50;background:rgba(28,26,23,.42);
+  .sheetwrap{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);
     display:none;align-items:flex-end;justify-content:center}
   .sheetwrap.open{display:flex}
   .sheet{width:100%;max-width:430px;background:var(--paper);border-radius:16px 16px 0 0;overflow:hidden}
   .sheet .photo{height:230px;display:flex;align-items:center;justify-content:center;
-    background:repeating-linear-gradient(45deg,#e9e3d6 0 7px,#f3eee4 7px 14px)}
+    background:repeating-linear-gradient(45deg,var(--hatchA) 0 7px,var(--hatchB) 7px 14px)}
   .sheet .photo img{width:100%;height:100%;object-fit:cover}
-  .modal{position:fixed;inset:0;z-index:60;background:rgba(28,26,23,.42);display:none;
+  .modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:none;
     align-items:center;justify-content:center;padding:1rem}
   .modal.open{display:flex}
-  .modalbox{background:var(--paper);border-radius:14px;padding:20px;width:100%;max-width:340px}
+  .modalbox{background:var(--card);border-radius:14px;padding:20px;width:100%;max-width:340px}
   .toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:var(--ink);
     color:var(--paper);padding:9px 16px;border-radius:99px;font-size:13px;z-index:70;
     white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
   .toast.show{opacity:1}
-  .drop{height:170px;border-radius:10px;border:1px dashed rgba(0,0,0,.22);cursor:pointer;
-    background:repeating-linear-gradient(45deg,#efe9dd 0 7px,#f7f2e9 7px 14px);
+  .drop{height:170px;border-radius:10px;border:1px dashed var(--dash);cursor:pointer;
+    background:repeating-linear-gradient(45deg,var(--hatchA) 0 7px,var(--hatchB) 7px 14px);
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden}
   .drop img{width:100%;height:100%;object-fit:cover}
-  .drop .ring{width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid rgba(0,0,0,.12);
+  .drop .ring{width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--line);
     display:flex;align-items:center;justify-content:center;font-size:17px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 22px}
   .strip{flex:1;position:relative;height:16px;background:var(--tint);border-radius:4px}
   .strip div{position:absolute;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%}
-  .listrow{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid rgba(0,0,0,.07)}
-  .del{font:500 9px/1 'JetBrains Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:#a33}
+  .listrow{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--rule)}
+  .del{font:500 9px/1 'JetBrains Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:#e08a84}
 </style>
 </head>
 <body>
@@ -94,17 +97,17 @@
       <div class="hd" id="sTotal" style="font-size:76px;line-height:.8">—</div>
       <div style="font-size:13px;color:var(--mid);padding-bottom:6px">bowls since<br>jan 1 2026</div>
     </div>
-    <div style="display:flex;gap:24px;margin-top:22px">
-      <div><div class="cap">bpw</div><div class="hd" id="sBpw" style="font-size:22px;line-height:1.2">—</div></div>
-      <div><div class="cap">top shop</div><div id="sShop" style="font-size:14px;font-weight:500;line-height:1.6">—</div></div>
-      <div><div class="cap">top pal</div><div id="sPal" style="font-size:14px;font-weight:500;line-height:1.6">—</div></div>
+    <div style="display:grid;grid-template-columns:repeat(3,max-content);justify-content:start;gap:24px;margin-top:22px;align-items:start">
+      <div><div class="cap" style="line-height:1.5;min-height:27px">bowls per<br>week (bpw)</div><div class="hd" id="sBpw" style="font-size:22px;line-height:22px;margin-top:6px">—</div></div>
+      <div><div class="cap" style="line-height:1.5;min-height:27px">top<br>location</div><div id="sShop" style="font-size:14px;font-weight:500;line-height:22px;margin-top:6px">—</div></div>
+      <div><div class="cap" style="line-height:1.5;min-height:27px">top<br>soup pal</div><div id="sPal" style="font-size:14px;font-weight:500;line-height:22px;margin-top:6px">—</div></div>
     </div>
   </div>
 
   <div class="sec">
     <div class="cap" style="margin-bottom:14px">all soups had</div>
     <div id="timeline" style="position:relative;height:34px">
-      <div style="position:absolute;left:0;right:0;top:16px;height:1px;background:rgba(0,0,0,.12)"></div>
+      <div style="position:absolute;left:0;right:0;top:16px;height:1px;background:rgba(255,255,255,.14)"></div>
     </div>
     <div id="ticks" style="position:relative;height:12px;margin-top:6px"></div>
   </div>
@@ -167,9 +170,9 @@
   <div class="sec">
     <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px">
       <div class="cap" id="openCount">open · 0</div>
-      <button id="askToggle" style="padding:9px 16px;border-radius:99px;background:var(--accent);color:#fff;font-size:13px;font-weight:500">+ ask for soup</button>
+      <button id="askToggle" style="padding:9px 16px;border-radius:99px;background:var(--accent);color:var(--onaccent);font-size:13px;font-weight:500">+ ask for soup</button>
     </div>
-    <div id="askForm" style="display:none;border:1px solid rgba(0,0,0,.12);border-radius:10px;padding:14px;background:#fffdf8;margin-bottom:12px">
+    <div id="askForm" style="display:none;border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card);margin-bottom:12px">
       <input class="field" id="askName" placeholder="your name" style="margin-bottom:8px">
       <input class="field" id="askDates" placeholder="when ya tryna go ??" style="margin-bottom:8px">
       <div id="askShops" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px"></div>
@@ -266,7 +269,7 @@
       <button class="btn" id="pwGo" style="padding:12px;font-size:14px">enter</button>
       <button class="btn ghost" id="pwCancel" style="padding:12px 16px;font-size:14px">cancel</button>
     </div>
-    <div id="pwError" style="font-size:12px;color:#a33;margin-top:8px;display:none">incorrect password</div>
+    <div id="pwError" style="font-size:12px;color:#e08a84;margin-top:8px;display:none">incorrect password</div>
   </div>
 </div>
 
@@ -280,7 +283,7 @@ const PASSWORD = 'soupcity';
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const PALETTES = {
-  pastel:   {label:'pastel',   colors:['#3F9276','#9578C4','#7FA8E8','#C4736E','#D2A24C']},
+  pastel:   {label:'pastel',   colors:['#5DBE9C','#AE93D8','#87B4F0','#DC8E88','#E0B45F']},
   original: {label:'original', colors:['#0f6e56','#6B3FA0','#185FA5','#A32D2D','#BA7517']},
   chalk:    {label:'chalk',    colors:['#6FB79C','#B49FDA','#9DC0F2','#DB9C97','#E2C081']},
   ink:      {label:'ink',      colors:['#2F6F5C','#5C4B8A','#4A7FC4','#9A5350','#A57A34']}
@@ -302,7 +305,7 @@ function applyPalette(colors) {
 }
 function savedPalette() {
   try {
-    const raw = localStorage.getItem('soup-palette');
+    const raw = localStorage.getItem('soup-palette-dark');
     if (raw) {
       const p = JSON.parse(raw);
       if (Array.isArray(p) && p.length === 5) return p;
@@ -429,9 +432,9 @@ function renderForm() {
   const thobyOn = form.pals.includes('Thoby');
   $('fPals').innerHTML =
     '<button class="chip" data-pal="Thoby"' +
-      (thobyOn ? ' style="border-color:var(--accent);background:#e1f5ee"' : '') + '>Thoby' + (thobyOn ? ' ✓' : '') + '</button>' +
+      (thobyOn ? ' style="border-color:var(--accent);background:var(--tintaccent)"' : '') + '>Thoby' + (thobyOn ? ' ✓' : '') + '</button>' +
     others.map(p => '<button class="chip" data-drop="' + esc(p) + '" ' +
-      'style="border-color:var(--accent);background:#e1f5ee">' + esc(p) + ' ×</button>').join('') +
+      'style="border-color:var(--accent);background:var(--tintaccent)">' + esc(p) + ' ×</button>').join('') +
     '<span style="display:flex;flex:1;min-width:130px;gap:7px">' +
       '<input class="field" id="palInput" list="palOptions" placeholder="add someone" autocomplete="off" style="flex:1;min-width:0;padding:8px 12px;font-size:13px">' +
       '<datalist id="palOptions">' + knownPals().filter(p => p !== 'Thoby' && !form.pals.includes(p))
@@ -465,7 +468,7 @@ function renderForm() {
   const drop = $('fDrop');
   if (form.photoPreview) {
     drop.style.border = '1px solid var(--line)';
-    drop.style.background = '#fff';
+    drop.style.background = 'var(--card)';
     drop.innerHTML = '<input type="file" accept="image/*" id="fPhoto" hidden><img src="' + form.photoPreview + '" alt="">';
     $('photoHint').textContent = 'looks good — tap the photo to swap it';
   } else {
@@ -616,7 +619,7 @@ function render() {
 
   // timeline
   const tl = $('timeline');
-  tl.innerHTML = '<div style="position:absolute;left:0;right:0;top:16px;height:1px;background:rgba(0,0,0,.12)"></div>' +
+  tl.innerHTML = '<div style="position:absolute;left:0;right:0;top:16px;height:1px;background:rgba(255,255,255,.14)"></div>' +
     sorted.map(v => {
       const r = 6;
       return '<button data-visit="' + esc(keyOf(v)) + '" title="' + esc(v.location + ' · ' + fmt(v.date) + ' · ' + palsOf(v).join(', ')) + '" ' +
@@ -639,7 +642,7 @@ function render() {
   $('months').innerHTML = Array.from({length:12}, (_,mi) => {
     const inM = byMonth[mi];
     const h = blockH;
-    if (!inM.length) return '<div style="flex:1;border-bottom:1px solid rgba(0,0,0,.1)"></div>';
+    if (!inM.length) return '<div style="flex:1;border-bottom:1px solid rgba(255,255,255,.1)"></div>';
     return '<div style="flex:1;display:flex;flex-direction:column;gap:2px;justify-content:flex-end">' +
       inM.map(v => '<div title="' + esc(v.location + ' · ' + fmt(v.date)) + '" style="height:' + h +
         'px;background:' + (COLOR[v.location]||'#999') + ';border-radius:3px"></div>').join('') + '</div>';
@@ -727,19 +730,19 @@ function render() {
   const upcoming = requests.filter(r => r.accepted === true);
   $('openCount').textContent = 'open · ' + open.length;
   $('openList').innerHTML = open.length ? open.map(r =>
-    '<div style="border:1px solid rgba(0,0,0,.12);border-radius:10px;padding:14px;background:#fff">' +
+    '<div style="border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card)">' +
       '<div style="font-size:15px;font-weight:500">' + esc(r.name) + '</div>' +
       '<div style="font-size:12.5px;color:var(--mid);margin-top:6px;line-height:1.6">' + esc(r.dates) + '<br>' + esc(r.locations) + '</div>' +
       (r.message ? '<div style="font-size:12.5px;color:var(--mid);margin-top:6px;font-style:italic">"' + esc(r.message) + '"</div>' : '') +
       '<div style="display:flex;gap:8px;margin-top:14px">' +
-        '<button class="pill" data-accept="' + esc(r.id) + '" style="background:var(--accent);color:#fff;border-color:var(--accent);padding:8px 14px;font-size:12.5px">accept</button>' +
+        '<button class="pill" data-accept="' + esc(r.id) + '" style="background:var(--accent);color:var(--onaccent);border-color:var(--accent);padding:8px 14px;font-size:12.5px">accept</button>' +
         '<button class="pill" data-dismiss="' + esc(r.id) + '" style="padding:8px 14px;font-size:12.5px">dismiss</button>' +
       '</div></div>').join('') :
     '<div style="font-size:12.5px;color:var(--mid)">no open requests</div>';
 
   $('upcomingSection').style.display = upcoming.length ? 'block' : 'none';
   $('upcomingList').innerHTML = upcoming.map(r =>
-    '<div style="border:1px solid var(--nv);background:#faeeda;border-radius:10px;padding:14px;display:flex;align-items:center;justify-content:space-between">' +
+    '<div style="border:1px solid var(--nv);background:rgba(224,180,95,.12);border-radius:10px;padding:14px;display:flex;align-items:center;justify-content:space-between">' +
       '<div><div class="hd" style="font-size:18px;line-height:1.2;color:var(--nv)">' + esc(r.accepted_location || '') + '</div>' +
       '<div style="font-size:12.5px;color:var(--mid);margin-top:4px">' +
       (r.accepted_date ? fmt(r.accepted_date) : 'tbd') + ' · requested by ' + esc(r.name) + '</div></div>' +
@@ -814,7 +817,7 @@ $('askToggle').onclick = () => {
 function renderAskShops() {
   $('askShops').innerHTML = SHOPS.map((s,i) =>
     '<button class="pill" data-ask="' + esc(s.name) + '" style="' + (i < 3 ? 'grid-column:span 2' : 'grid-column:span 3') +
-    (askShops.includes(s.name) ? ';background:' + s.color + ';color:#fff;border-color:' + s.color : '') +
+    (askShops.includes(s.name) ? ';background:' + s.color + ';color:var(--onaccent);border-color:' + s.color : '') +
     '">' + esc(s.name) + '</button>').join('');
   $('askShops').querySelectorAll('[data-ask]').forEach(b => b.onclick = () => {
     const n = b.dataset.ask;
@@ -861,8 +864,8 @@ loadAll();
 /* ---------- palette tweaks (only with ?tweaks=1 in the URL) ---------- */
 if (new URLSearchParams(location.search).has('tweaks')) {
   const panel = document.createElement('div');
-  panel.style.cssText = 'position:fixed;top:12px;right:12px;z-index:90;width:212px;background:#fffdf8;' +
-    'border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.14);font-size:12px';
+  panel.style.cssText = 'position:fixed;top:12px;right:12px;z-index:90;width:212px;background:var(--card);color:var(--ink);' +
+    'border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.5);font-size:12px';
   panel.innerHTML =
     '<div class="cap" style="margin-bottom:10px">shop colors</div>' +
     '<div id="twPresets" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px"></div>' +
@@ -871,7 +874,7 @@ if (new URLSearchParams(location.search).has('tweaks')) {
   document.body.appendChild(panel);
 
   const current = () => SHOPS.map(s => s.color);
-  const persist = colors => { try { localStorage.setItem('soup-palette', JSON.stringify(colors)); } catch (e) {} };
+  const persist = colors => { try { localStorage.setItem('soup-palette-dark', JSON.stringify(colors)); } catch (e) {} };
 
   function drawPanel() {
     panel.querySelector('#twPresets').innerHTML = Object.entries(PALETTES).map(([k,p]) =>

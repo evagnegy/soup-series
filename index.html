@@ -123,7 +123,11 @@
 
   <div style="padding:18px 22px">
     <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px">
-      <div class="cap">latest bowl</div>
+      <div class="cap" id="latestLabel">latest bowl</div>
+      <div style="display:flex;gap:4px">
+        <button id="latestPrev" style="width:26px;height:26px;border:1px solid var(--line);border-radius:50%;font-size:13px;line-height:1">‹</button>
+        <button id="latestNext" style="width:26px;height:26px;border:1px solid var(--line);border-radius:50%;font-size:13px;line-height:1">›</button>
+      </div>
     </div>
     <div id="latest"></div>
   </div>
@@ -312,7 +316,7 @@ const START = new Date('2026-01-01T12:00:00');
 let visits = [], requests = [];
 let unlocked = false, pendingAction = null;
 let form = {date:'', shop:'West 4th', pals:['Thoby'], note:'', photoFile:null, photoPreview:null, extraPals:[]};
-let galleryFilter = 'all', selectedPal = null, showAllPast = false;
+let galleryFilter = 'all', selectedPal = null, showAllPast = false, latestIdx = 0;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -523,7 +527,7 @@ async function doSaveVisit() {
 /* ---------- bowl sheet ---------- */
 let sheetVisit = null, sheetNewPhoto = null;
 
-function openSheet(id) {
+function openSheet(id, canEdit) {
   const v = visits.find(x => String(keyOf(x)) === String(id));
   if (!v) return;
   sheetVisit = v; sheetNewPhoto = null;
@@ -534,7 +538,7 @@ function openSheet(id) {
   $('sheetPhoto').innerHTML = v.photo_url
     ? '<img src="' + esc(v.photo_url) + '" alt="">'
     : '<span class="cap">no photo for this bowl</span>';
-  $('sheetEditWrap').style.display = 'block';
+  $('sheetEditWrap').style.display = canEdit ? 'block' : 'none';
   $('sheetSave').style.display = 'none';
   $('sheetPhotoLabel').textContent = v.photo_url ? 'replace photo' : '+ add photo';
   $('sheetNoteInput').value = v.note || '';
@@ -648,17 +652,30 @@ function render() {
     'px;height:' + size + 'px;background:' + s.color + '"></span>' + s.short + '</span>').join('');
   $('legend').innerHTML = legendHTML(8);
   $('legend2').innerHTML = legendHTML(7);
+  $('legend2').style.display = 'grid';
+  $('legend2').style.gridTemplateColumns = 'max-content max-content max-content';
+  $('legend2').style.justifyContent = 'start';
+  $('legend2').style.columnGap = '14px';
 
   const maxShop = shopRank.length ? shopRank[0][1] : 1;
-  $('shopBars').innerHTML = SHOPS.map(s => {
+  $('shopBars').innerHTML = SHOPS.slice().sort((a,b) => (sc[b.name]||0) - (sc[a.name]||0)).map(s => {
     const n = sc[s.name] || 0;
     return '<div class="row"><div style="width:74px;font-size:12.5px">' + esc(s.name) + '</div>' +
       '<div class="track"><div style="width:' + Math.round((n/maxShop)*100) + '%;background:' + s.color + '"></div></div>' +
       '<div class="hd" style="width:16px;text-align:right;font-size:13px">' + n + '</div></div>';
   }).join('');
 
-  // latest
-  const latest = sorted[sorted.length-1];
+  // latest (browsable through the recent few)
+  const recent = sorted.slice(-6).reverse();
+  if (latestIdx > recent.length-1) latestIdx = 0;
+  const latest = recent[latestIdx];
+  $('latestLabel').textContent = latestIdx === 0 ? 'latest bowl' : latestIdx + ' bowls back';
+  $('latestPrev').disabled = latestIdx >= recent.length-1;
+  $('latestNext').disabled = latestIdx <= 0;
+  $('latestPrev').style.opacity = $('latestPrev').disabled ? '.3' : '1';
+  $('latestNext').style.opacity = $('latestNext').disabled ? '.3' : '1';
+  $('latestPrev').onclick = () => { latestIdx = Math.min(recent.length-1, latestIdx+1); render(); };
+  $('latestNext').onclick = () => { latestIdx = Math.max(0, latestIdx-1); render(); };
   $('latest').innerHTML = !latest ? '<div style="font-size:13px;color:var(--mid)">no bowls yet</div>' :
     '<button data-visit="' + esc(keyOf(latest)) + '" style="display:flex;gap:12px;align-items:center;width:100%;text-align:left">' +
       '<div class="thumb" style="width:78px;height:78px;flex:none">' +
@@ -733,7 +750,7 @@ function render() {
   $('pastCount').textContent = 'past visits · ' + visits.length;
   $('pastList').innerHTML = pastShown.map(v =>
     '<div class="listrow"><span class="dot" style="width:8px;height:8px;background:' + (COLOR[v.location]||'#999') + '"></span>' +
-    '<button data-visit="' + esc(keyOf(v)) + '" style="flex:1;text-align:left">' +
+    '<button data-visit="' + esc(keyOf(v)) + '" data-edit style="flex:1;text-align:left">' +
       '<div style="font-size:13.5px;font-weight:500">' + esc(v.location) + '</div>' +
       '<div style="font-size:11.5px;color:var(--mid);margin-top:2px">' + esc(palsOf(v).join(', ')) + '</div></button>' +
     '<span class="cap">' + day(v.date) + '</span>' +
@@ -746,7 +763,7 @@ function render() {
 }
 
 function wireDynamic() {
-  document.querySelectorAll('[data-visit]').forEach(b => b.onclick = () => openSheet(b.dataset.visit));
+  document.querySelectorAll('[data-visit]').forEach(b => b.onclick = () => openSheet(b.dataset.visit, b.hasAttribute('data-edit')));
   document.querySelectorAll('#strips [data-pal]').forEach(b => b.onclick = () => { selectedPal = b.dataset.pal; render(); });
   document.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { galleryFilter = b.dataset.filter; render(); });
   document.querySelectorAll('[data-accept]').forEach(b => b.onclick = () => requireUnlock(() => acceptRequest(b.dataset.accept)));

@@ -18,7 +18,8 @@
     --hatchA:#262418; --hatchB:#2e2b1d; --tintaccent:#1d3a31; --dash:rgba(255,255,255,.22);
     --accent:#5dcaa5; --onaccent:#12241d;
     --w4:#5DBE9C; --ms:#AE93D8; --kd:#87B4F0; --rb:#DC8E88; --nv:#E0B45F;
-    --ub:#B9CC6E; --yt:#E78FC0; --ot:#9A9588;
+    --ub:#B9CC6E; --yt:#E78FC0;
+    --se:#4FC3D9; --ld:#EE8A4E; --jp:#F0565B; --ny:#F1E4BE; --ot:#9A9588;
   }
   html{background:var(--desk);-webkit-text-size-adjust:100%}
   body{font-family:Karla,-apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);
@@ -348,10 +349,10 @@ const PASSWORD = 'soupcity';
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const PALETTES = {
-  pastel:   {label:'pastel',   colors:['#5DBE9C','#AE93D8','#87B4F0','#DC8E88','#E0B45F','#B9CC6E','#E78FC0','#9A9588']},
-  original: {label:'original', colors:['#0f6e56','#6B3FA0','#185FA5','#A32D2D','#BA7517','#7A8C1F','#B8407F','#77736A']},
-  chalk:    {label:'chalk',    colors:['#6FB79C','#B49FDA','#9DC0F2','#DB9C97','#E2C081','#C6D48C','#EBABCF','#A8A498']},
-  ink:      {label:'ink',      colors:['#2F6F5C','#5C4B8A','#4A7FC4','#9A5350','#A57A34','#7F8C42','#A35583','#75716A']}
+  pastel:   {label:'pastel',   colors:['#5DBE9C','#AE93D8','#87B4F0','#DC8E88','#E0B45F','#B9CC6E','#E78FC0','#4FC3D9','#EE8A4E','#F0565B','#F1E4BE','#9A9588']},
+  original: {label:'original', colors:['#0f6e56','#6B3FA0','#185FA5','#A32D2D','#BA7517','#7A8C1F','#B8407F','#1D8FA3','#C75A1B','#D8343A','#C9B57A','#77736A']},
+  chalk:    {label:'chalk',    colors:['#6FB79C','#B49FDA','#9DC0F2','#DB9C97','#E2C081','#C6D48C','#EBABCF','#84D3E2','#F2AC82','#F48A8D','#F5ECD2','#A8A498']},
+  ink:      {label:'ink',      colors:['#2F6F5C','#5C4B8A','#4A7FC4','#9A5350','#A57A34','#7F8C42','#A35583','#3A8896','#B0663B','#B5474B','#B8AA84','#75716A']}
 };
 const SHOPS = [
   {name:'West 4th',   short:'west 4th',   var:'--w4'},
@@ -361,6 +362,11 @@ const SHOPS = [
   {name:'North Van',  short:'north van',  var:'--nv'},
   {name:'UBC',        short:'ubc',        var:'--ub'},
   {name:'Yaletown',   short:'yaletown',   var:'--yt'},
+  // away: true = only appears around the site once a bowl is logged there
+  {name:'Seattle',    short:'seattle',    var:'--se', away:true},
+  {name:'London',     short:'london',     var:'--ld', away:true},
+  {name:'Japan',      short:'japan',      var:'--jp', away:true},
+  {name:'New York',   short:'new york',   var:'--ny', away:true},
   {name:'Other',      short:'other',      var:'--ot'}
 ];
 const COLOR = {};
@@ -405,7 +411,10 @@ const keyOf = v => (v.id != null ? v.id : v.date); // visits table may have no i
 let danboOnly = false, only2026 = false;
 const inView = v => !(danboOnly && v.location === 'Other') && !(only2026 && !v.date.startsWith('2026'));
 const viewVisits = () => visits.filter(inView);
-const viewShops = () => SHOPS.filter(s => !(danboOnly && s.name === 'Other'));
+const knownShops = () => SHOPS.filter(s => !s.away || visits.some(v => v.location === s.name));
+const viewShops = () => knownShops().filter(s => !(danboOnly && s.name === 'Other'));
+// three buttons per row, with a short last row stretched to fill
+const shopSpan = (i, n) => 'grid-column:span ' + (i < n - n % 3 ? 2 : 6 / (n % 3));
 $('danboToggle').onclick = () => {
   danboOnly = !danboOnly;
   $('danboToggle').setAttribute('aria-checked', danboOnly);
@@ -517,7 +526,7 @@ function knownPals() {
 function renderForm() {
   $('fShops').innerHTML = SHOPS.map((s,i) => {
     const on = form.shop === s.name;
-    const span = i < 6 ? 'grid-column:span 2' : 'grid-column:span 3';
+    const span = shopSpan(i, SHOPS.length);
     return '<button class="chip' + (on ? ' on' : '') + '" data-shop="' + esc(s.name) + '" style="' + span +
       (on ? ';background:' + s.color + ';border-color:' + s.color : '') + '">' + esc(s.name) + '</button>';
   }).join('');
@@ -932,8 +941,8 @@ $('askToggle').onclick = () => {
   if (open) renderAskShops();
 };
 function renderAskShops() {
-  $('askShops').innerHTML = SHOPS.map((s,i) =>
-    '<button class="pill" data-ask="' + esc(s.name) + '" style="' + (i < 6 ? 'grid-column:span 2' : 'grid-column:span 3') +
+  $('askShops').innerHTML = knownShops().map((s,i,all) =>
+    '<button class="pill" data-ask="' + esc(s.name) + '" style="' + shopSpan(i, all.length) +
     (askShops.includes(s.name) ? ';background:' + s.color + ';color:var(--onaccent);border-color:' + s.color : '') +
     '">' + esc(s.name) + '</button>').join('');
   $('askShops').querySelectorAll('[data-ask]').forEach(b => b.onclick = () => {
@@ -966,6 +975,7 @@ async function loadAll() {
     db.from('requests').select('*')
   ]);
   visits = v.data || [];
+  if (galleryFilter !== 'all' && !viewShops().some(s => s.name === galleryFilter)) galleryFilter = 'all';
   requests = r.data || [];
   render();
 }

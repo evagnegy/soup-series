@@ -354,20 +354,20 @@ const PALETTES = {
   chalk:    {label:'chalk',    colors:['#6FB79C','#B49FDA','#9DC0F2','#DB9C97','#E2C081','#C6D48C','#EBABCF','#84D3E2','#F2AC82','#F48A8D','#F5ECD2','#A8A498']},
   ink:      {label:'ink',      colors:['#2F6F5C','#5C4B8A','#4A7FC4','#9A5350','#A57A34','#7F8C42','#A35583','#3A8896','#B0663B','#B5474B','#B8AA84','#75716A']}
 };
+// away: true = only appears around the site once a bowl is logged there
 const SHOPS = [
   {name:'West 4th',   short:'west 4th',   var:'--w4'},
   {name:'Main St.',   short:'main st',    var:'--ms'},
   {name:'Kerrisdale', short:'kerrisdale', var:'--kd'},
   {name:'Robson',     short:'robson',     var:'--rb'},
   {name:'North Van',  short:'north van',  var:'--nv'},
-  {name:'UBC',        short:'ubc',        var:'--ub'},
-  {name:'Yaletown',   short:'yaletown',   var:'--yt'},
-  // away: true = only appears around the site once a bowl is logged there
+  {name:'UBC',        short:'ubc',        var:'--ub', away:true},
+  {name:'Yaletown',   short:'yaletown',   var:'--yt', away:true},
   {name:'Seattle',    short:'seattle',    var:'--se', away:true},
   {name:'London',     short:'london',     var:'--ld', away:true},
   {name:'Japan',      short:'japan',      var:'--jp', away:true},
   {name:'New York',   short:'new york',   var:'--ny', away:true},
-  {name:'Other',      short:'other',      var:'--ot'}
+  {name:'Other',      short:'other',      var:'--ot', away:true}
 ];
 const COLOR = {};
 function applyPalette(colors) {
@@ -412,13 +412,12 @@ let danboOnly = true, only2026 = true;
 const inView = v => !(danboOnly && v.location === 'Other') && !(only2026 && !v.date.startsWith('2026'));
 const viewVisits = () => visits.filter(inView);
 const knownShops = () => SHOPS.filter(s => !s.away || visits.some(v => v.location === s.name));
-const viewShops = () => knownShops().filter(s => !(danboOnly && s.name === 'Other'));
+const viewShops = () => SHOPS.filter(s => !s.away || viewVisits().some(v => v.location === s.name));
 // three buttons per row, with a short last row stretched to fill
 const shopSpan = (i, n) => 'grid-column:span ' + (i < n - n % 3 ? 2 : 6 / (n % 3));
 $('danboToggle').onclick = () => {
   danboOnly = !danboOnly;
   $('danboToggle').setAttribute('aria-checked', danboOnly);
-  if (danboOnly && galleryFilter === 'Other') galleryFilter = 'all';
   latestIdx = 0; render();
 };
 document.querySelectorAll('[data-year]').forEach(b => b.onclick = () => {
@@ -726,6 +725,7 @@ function shopCounts() {
 
 /* ---------- render ---------- */
 function render() {
+  if (galleryFilter !== 'all' && !viewShops().some(s => s.name === galleryFilter)) galleryFilter = 'all';
   const sorted = sortedVisits();
   const sc = shopCounts(), pc = palCounts(sorted);
   const shopRank = Object.entries(sc).sort((a,b) => b[1]-a[1]);
@@ -975,7 +975,6 @@ async function loadAll() {
     db.from('requests').select('*')
   ]);
   visits = v.data || [];
-  if (galleryFilter !== 'all' && !viewShops().some(s => s.name === galleryFilter)) galleryFilter = 'all';
   requests = r.data || [];
   render();
 }

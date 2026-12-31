@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>soup series '26</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,7 +11,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  /* ===== MOBILE (default): dark ===== */
   :root{
+    color-scheme:dark;
+    --hair:rgba(255,255,255,.14); --upbg:rgba(224,180,95,.12); --danger:#e08a84;
     --paper:#16150f; --desk:#0d0c08; --card:#1f1e16; --tint:#26241b;
     --ink:#f2eee2; --mid:#8d887a; --rule:rgba(255,255,255,.09); --line:rgba(255,255,255,.16);
     --field:#1f1e16; --nav:#1a1912; --track:rgba(255,255,255,.09);
@@ -81,11 +84,61 @@
   .strip{flex:1;position:relative;height:16px;background:var(--tint);border-radius:4px}
   .strip div{position:absolute;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%}
   .listrow{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--rule)}
-  .del{font:500 9px/1 'JetBrains Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:#e08a84}
+  .del{font:500 9px/1 'JetBrains Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--danger)}
+  .d-only{display:none}
+  .tallyrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+
+  /* ===== DESKTOP: light "soup series redesign" board =====
+     to move the switch point, change 1024px here AND in DESKTOP in the script */
+  @media (min-width:1024px){
+    :root{
+      color-scheme:light;
+      --paper:#faf7f0; --desk:#efe9dd; --card:#fff; --tint:#f0eae0;
+      --ink:#1c1a17; --mid:#7a756c; --rule:rgba(0,0,0,.09); --line:rgba(0,0,0,.14);
+      --field:#fff; --nav:#fffdf8; --track:rgba(0,0,0,.06);
+      --hatchA:#e9e3d6; --hatchB:#f3eee4; --tintaccent:#e1f5ee; --dash:rgba(0,0,0,.22);
+      --accent:#0f6e56; --onaccent:#fff;
+      --hair:rgba(0,0,0,.12); --upbg:#faeeda; --danger:#a33;
+    }
+    .m-only{display:none!important}
+    .d-only{display:revert}
+    body{max-width:none;padding:0;height:100vh;overflow:hidden}
+    nav{display:none}
+    .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:100vh;max-width:1320px;margin:0 auto;
+      background:var(--paper);border-left:1px solid var(--rule)}
+    .col{display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin;border-right:1px solid var(--rule)}
+    .col>*{flex:none}
+    .col #requests{order:1} .col #gallery{order:2}
+    .pagetop{border-top:none}
+    .col>*+*{border-top:9px solid var(--desk)}
+    .col #requests{border-top:none} .col #gallery{border-top:9px solid var(--desk)}
+    #gallery,#requests,#friends,#home{padding-bottom:24px}
+    .overlay{position:static;display:block;max-width:none;z-index:auto;overflow:visible;padding-bottom:24px}
+    #fShops,#askShops{display:flex!important;flex-wrap:wrap}
+    #galleryFilters{flex-wrap:wrap}
+    #galleryGrid{align-items:start}
+    #galleryGrid .cap{letter-spacing:.02em;font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #legend2{display:flex!important;margin-left:0!important}
+    .sheetwrap{align-items:center}
+    .sheet{border-radius:16px}
+    .toast{bottom:32px}
+    button:focus-visible,.drop:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+  }
+  /* wide screens: all five screens side by side */
+  @media (min-width:1440px){
+    html{background:var(--paper)}
+    .board{grid-template-columns:repeat(5,minmax(0,1fr));max-width:2150px}
+    .col{display:contents}
+    .board .col>*{border-top:none!important;border-right:1px solid var(--rule);overflow-y:auto;scrollbar-width:thin;height:100vh}
+    .board #home{order:1} .board #friends{order:2} .board #logOverlay{order:3}
+    .board #gallery{order:4} .board #requests{order:5}
+  }
 </style>
 </head>
 <body>
 
+<div class="board">
+<div class="col">
 <!-- HOME -->
 <section id="home">
   <div style="display:flex;align-items:baseline;justify-content:space-between;padding:24px 22px 0">
@@ -95,21 +148,22 @@
   <div class="sec" style="padding-top:26px">
     <div style="display:flex;align-items:flex-end;gap:12px">
       <div class="hd" id="sTotal" style="font-size:76px;line-height:.8">—</div>
-      <div style="font-size:13px;color:var(--mid);padding-bottom:6px">bowls since<br>jan 1 2026</div>
+      <div style="font-size:13px;color:var(--mid);padding-bottom:6px"><span class="m-only">bowls since<br>jan 1 2026</span><span class="d-only">bowls, <span id="sDeep">five</span><br>ramen shops deep</span></div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,max-content);justify-content:start;gap:24px;margin-top:22px;align-items:start">
-      <div><div class="cap" style="line-height:1.5;min-height:27px">bowls per<br>week (bpw)</div><div class="hd" id="sBpw" style="font-size:22px;line-height:22px;margin-top:6px">—</div></div>
-      <div><div class="cap" style="line-height:1.5;min-height:27px">top<br>location</div><div id="sShop" style="font-size:14px;font-weight:500;line-height:22px;margin-top:6px">—</div></div>
-      <div><div class="cap" style="line-height:1.5;min-height:27px">top<br>soup pal</div><div id="sPal" style="font-size:14px;font-weight:500;line-height:22px;margin-top:6px">—</div></div>
+      <div><div class="cap" style="line-height:1.5"><span class="m-only">bowls per<br>week (bpw)</span><span class="d-only">bpw</span></div><div class="hd" id="sBpw" style="font-size:22px;line-height:22px;margin-top:6px">—</div></div>
+      <div><div class="cap" style="line-height:1.5"><span class="m-only">top<br>location</span><span class="d-only">top shop</span></div><div id="sShop" style="font-size:14px;font-weight:500;line-height:22px;margin-top:6px">—</div></div>
+      <div><div class="cap" style="line-height:1.5"><span class="m-only">top<br>soup pal</span><span class="d-only">top pal</span></div><div id="sPal" style="font-size:14px;font-weight:500;line-height:22px;margin-top:6px">—</div></div>
     </div>
   </div>
 
   <div class="sec">
-    <div class="cap" style="margin-bottom:14px">all soups had</div>
+    <div class="cap" style="margin-bottom:14px"><span class="m-only">all soups had</span><span class="d-only">every bowl this year</span></div>
     <div id="timeline" style="position:relative;height:34px">
-      <div style="position:absolute;left:0;right:0;top:16px;height:1px;background:rgba(255,255,255,.14)"></div>
+      <div style="position:absolute;left:0;right:0;top:16px;height:1px;background:var(--hair)"></div>
     </div>
     <div id="ticks" style="position:relative;height:12px;margin-top:6px"></div>
+    <div class="d-only" style="font-size:11.5px;color:var(--mid);margin-top:10px">bigger dot = bigger table</div>
   </div>
 
   <div class="sec">
@@ -136,12 +190,20 @@
   </div>
 </section>
 
+</div>
+<div class="col">
 <!-- FRIENDS -->
 <section id="friends" class="pagetop">
   <div class="sec" style="padding-top:24px">
     <div class="hd" style="font-size:24px;line-height:1">soup pals</div>
+    <div class="d-only" style="font-size:12.5px;color:var(--mid);margin-top:6px">who actually shows up</div>
+  </div>
+  <div class="sec d-only">
+    <div class="cap" style="margin-bottom:15px">running tally</div>
+    <div id="tally" style="display:flex;flex-direction:column;gap:13px"></div>
   </div>
   <div class="sec">
+    <div class="cap d-only" style="margin-bottom:14px">who was there, when</div>
     <div id="stripMonths" style="display:flex;margin-bottom:8px;margin-left:58px"></div>
     <div id="strips"></div>
     <div id="legend2" style="display:flex;flex-wrap:wrap;gap:9px;margin-top:14px;margin-left:58px"></div>
@@ -152,6 +214,42 @@
   </div>
 </section>
 
+<!-- LOG SHEET -->
+<div class="overlay" id="logOverlay">
+  <div class="sec" style="padding-top:24px;display:flex;align-items:baseline;justify-content:space-between">
+    <div class="hd" style="font-size:24px;line-height:1">log a bowl</div>
+    <button class="cap m-only" id="closeLog">close</button>
+  </div>
+  <div style="padding:20px 22px">
+    <div class="cap" style="margin-bottom:8px">when</div>
+    <input class="field" type="date" id="fDate" min="2026-01-01" max="2026-12-31">
+
+    <div class="cap" style="margin:22px 0 8px">where</div>
+    <div id="fShops" style="display:grid;grid-template-columns:repeat(6,1fr);gap:7px"></div>
+
+    <div class="cap" style="margin:22px 0 8px">soup pals</div>
+    <div id="fPals" style="display:flex;flex-wrap:wrap;align-items:center;gap:7px"></div>
+
+    <div class="cap" style="margin:22px 0 8px">include a photo <span style="text-transform:none;letter-spacing:0">(optional)</span></div>
+    <label class="drop" id="fDrop">
+      <input type="file" accept="image/*" id="fPhoto" hidden>
+      <div class="ring">◎</div>
+      <span class="cap"><span class="m-only">tap to shoot or upload</span><span class="d-only">click to upload</span></span>
+    </label>
+    <div style="font-size:11.5px;color:var(--mid);margin-top:8px" id="photoHint">saved to the soup gallery</div>
+
+    <div class="cap" style="margin:22px 0 8px">note</div>
+    <input class="field" id="fNote" placeholder="add a note">
+
+    <div style="display:flex;gap:9px;margin-top:26px">
+      <button class="btn" id="saveVisit">log it</button>
+      <button class="btn ghost" id="cancelLog"><span class="m-only">cancel</span><span class="d-only">clear</span></button>
+    </div>
+  </div>
+</div>
+
+</div>
+<div class="col">
 <!-- GALLERY -->
 <section id="gallery" class="pagetop">
   <div style="padding:24px 22px 16px;display:flex;align-items:baseline;justify-content:space-between">
@@ -160,6 +258,7 @@
   </div>
   <div id="galleryFilters" style="display:flex;gap:6px;padding:0 22px 16px;overflow-x:auto"></div>
   <div class="grid" id="galleryGrid"></div>
+  <div class="d-only" style="margin:18px 22px 0;padding:14px 0;border-top:1px solid var(--rule);font-size:12px;color:var(--mid)">click any bowl for the visit it belongs to</div>
 </section>
 
 <!-- REQUESTS -->
@@ -195,6 +294,9 @@
   </div>
 </section>
 
+</div>
+</div>
+
 <nav>
   <button data-jump="home" aria-current="true"><span class="cap">home</span></button>
   <button data-jump="friends"><span class="cap">friends</span></button>
@@ -202,40 +304,6 @@
   <button data-jump="gallery"><span class="cap">gallery</span></button>
   <button data-jump="requests"><span class="cap">requests</span></button>
 </nav>
-
-<!-- LOG SHEET -->
-<div class="overlay" id="logOverlay">
-  <div class="sec" style="padding-top:24px;display:flex;align-items:baseline;justify-content:space-between">
-    <div class="hd" style="font-size:24px;line-height:1">log a bowl</div>
-    <button class="cap" id="closeLog">close</button>
-  </div>
-  <div style="padding:20px 22px">
-    <div class="cap" style="margin-bottom:8px">when</div>
-    <input class="field" type="date" id="fDate" min="2026-01-01" max="2026-12-31">
-
-    <div class="cap" style="margin:22px 0 8px">where</div>
-    <div id="fShops" style="display:grid;grid-template-columns:repeat(6,1fr);gap:7px"></div>
-
-    <div class="cap" style="margin:22px 0 8px">soup pals</div>
-    <div id="fPals" style="display:flex;flex-wrap:wrap;align-items:center;gap:7px"></div>
-
-    <div class="cap" style="margin:22px 0 8px">include a photo <span style="text-transform:none;letter-spacing:0">(optional)</span></div>
-    <label class="drop" id="fDrop">
-      <input type="file" accept="image/*" id="fPhoto" hidden>
-      <div class="ring">◎</div>
-      <span class="cap">tap to shoot or upload</span>
-    </label>
-    <div style="font-size:11.5px;color:var(--mid);margin-top:8px" id="photoHint">saved to the soup gallery</div>
-
-    <div class="cap" style="margin:22px 0 8px">note</div>
-    <input class="field" id="fNote" placeholder="add a note">
-
-    <div style="display:flex;gap:9px;margin-top:26px">
-      <button class="btn" id="saveVisit">log it</button>
-      <button class="btn ghost" id="cancelLog">cancel</button>
-    </div>
-  </div>
-</div>
 
 <!-- BOWL SHEET -->
 <div class="sheetwrap" id="sheetWrap">
@@ -269,7 +337,7 @@
       <button class="btn" id="pwGo" style="padding:12px;font-size:14px">enter</button>
       <button class="btn ghost" id="pwCancel" style="padding:12px 16px;font-size:14px">cancel</button>
     </div>
-    <div id="pwError" style="font-size:12px;color:#e08a84;margin-top:8px;display:none">incorrect password</div>
+    <div id="pwError" style="font-size:12px;color:var(--danger);margin-top:8px;display:none">incorrect password</div>
   </div>
 </div>
 
@@ -295,6 +363,8 @@ const SHOPS = [
   {name:'Robson',     short:'robson',     var:'--rb'},
   {name:'North Van',  short:'north van',  var:'--nv'}
 ];
+const DESKTOP = window.matchMedia('(min-width:1024px)');
+const paletteKey = () => DESKTOP.matches ? 'soup-palette-desktop' : 'soup-palette-dark';
 const COLOR = {};
 function applyPalette(colors) {
   SHOPS.forEach((s,i) => {
@@ -305,13 +375,13 @@ function applyPalette(colors) {
 }
 function savedPalette() {
   try {
-    const raw = localStorage.getItem('soup-palette-dark');
+    const raw = localStorage.getItem(paletteKey());
     if (raw) {
       const p = JSON.parse(raw);
       if (Array.isArray(p) && p.length === 5) return p;
     }
   } catch (e) {}
-  return PALETTES.pastel.colors.slice();
+  return (DESKTOP.matches ? PALETTES.original : PALETTES.pastel).colors.slice();
 }
 applyPalette(savedPalette());
 const START = new Date('2026-01-01T12:00:00');
@@ -323,7 +393,12 @@ let galleryFilter = 'all', selectedPal = null, showAllPast = false, latestIdx = 
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const todayISO = () => new Date().toISOString().slice(0,10);
+const todayISO = () => { // local date, not UTC
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+};
+// 2026 only: outside the year, the form starts on dec 31 2026
+const defaultDate = () => { const t = todayISO(); return t.startsWith('2026') ? t : '2026-12-31'; };
 const fmt = (iso, opts) => new Date(iso+'T12:00:00').toLocaleDateString('en-CA', opts || {month:'short',day:'numeric'});
 const day = iso => fmt(iso).toLowerCase();
 const OWNER = 'Eva'; // site owner — on every visit implicitly, never shown as a soup pal
@@ -389,8 +464,7 @@ window.addEventListener('scroll', syncNav, {passive:true});
 
 /* ---------- log sheet ---------- */
 function openLog() {
-  const t = todayISO();
-  form.date = (t >= '2026-01-01' && t <= '2026-12-31') ? t : '2026-01-15';
+  form.date = defaultDate();
   $('fDate').value = form.date;
   renderForm();
   $('logOverlay').classList.add('open');
@@ -398,7 +472,12 @@ function openLog() {
 function closeLog() { $('logOverlay').classList.remove('open'); }
 $('openLog').onclick = openLog;
 $('closeLog').onclick = closeLog;
-$('cancelLog').onclick = closeLog;
+$('cancelLog').onclick = () => { if (DESKTOP.matches) resetForm(); else closeLog(); };
+function resetForm() {
+  form = {date: defaultDate(), shop:'West 4th', pals:['Thoby'], note:'', photoFile:null, photoPreview:null, extraPals: form.extraPals};
+  $('fDate').value = form.date;
+  renderForm();
+}
 $('fDate').onchange = e => form.date = e.target.value;
 $('fNote').oninput = e => form.note = e.target.value;
 $('fPhoto').onchange = e => {
@@ -475,7 +554,7 @@ function renderForm() {
     drop.style.border = '';
     drop.style.background = '';
     drop.innerHTML = '<input type="file" accept="image/*" id="fPhoto" hidden>' +
-      '<div class="ring">◎</div><span class="cap">tap to shoot or upload</span>';
+      '<div class="ring">◎</div><span class="cap"><span class="m-only">tap to shoot or upload</span><span class="d-only">click to upload</span></span>';
     $('photoHint').textContent = 'saved to the soup gallery';
   }
   $('fPhoto').onchange = e => {
@@ -517,7 +596,7 @@ async function doSaveVisit() {
     });
     if (error) throw error;
     toast('bowl logged ✓');
-    form = {date: todayISO(), shop:'West 4th', pals:['Thoby'], note:'', photoFile:null, photoPreview:null, extraPals: form.extraPals};
+    resetForm();
     closeLog();
     window.scrollTo({top:0, behavior:'smooth'});
     await loadAll();
@@ -613,15 +692,17 @@ function render() {
   const weeks = Math.max(1, (endOfSpan() - START) / (7*864e5));
 
   $('sTotal').textContent = visits.length;
+  const deep = shopRank.length;
+  $('sDeep').textContent = ['zero','one','two','three','four','five'][deep] || deep;
   $('sBpw').textContent = visits.length ? (visits.length/weeks).toFixed(2) : '—';
   $('sShop').textContent = shopRank.length ? shopRank[0][0] : '—';
   $('sPal').textContent = palRank.length ? palRank[0][0] : '—';
 
   // timeline
   const tl = $('timeline');
-  tl.innerHTML = '<div style="position:absolute;left:0;right:0;top:16px;height:1px;background:rgba(255,255,255,.14)"></div>' +
+  tl.innerHTML = '<div style="position:absolute;left:0;right:0;top:16px;height:1px;background:var(--hair)"></div>' +
     sorted.map(v => {
-      const r = 6;
+      const r = DESKTOP.matches ? Math.min(10, 4 + 1.5*Math.max(1, palsOf(v).length)) : 6;
       return '<button data-visit="' + esc(keyOf(v)) + '" title="' + esc(v.location + ' · ' + fmt(v.date) + ' · ' + palsOf(v).join(', ')) + '" ' +
         'style="position:absolute;left:' + pct(v.date) + '%;top:' + (16-r) + 'px;width:' + (r*2) + 'px;height:' + (r*2) +
         'px;border-radius:50%;background:' + (COLOR[v.location]||'#999') + '"></button>';
@@ -632,17 +713,17 @@ function render() {
     ['2026-03-01','2026-05-01','2026-07-01'].filter(d => pct(d) > 4 && pct(d) < 94).map(d =>
       '<span class="cap" style="position:absolute;left:' + pct(d) + '%;transform:translateX(-50%)">' +
       fmt(d, {month:'short'}).toLowerCase() + '</span>').join('') +
-    '<span class="cap" style="position:absolute;right:0">' + fmt(todayISO(), {month:'short'}).toLowerCase() + '</span>';
+    '<span class="cap" style="position:absolute;right:0">' + endOfSpan().toLocaleDateString('en-CA', {month:'short'}).toLowerCase() + '</span>';
 
   // month stacks
-  const curMonth = new Date(todayISO()+'T12:00:00').getMonth();
+  const curMonth = endOfSpan().getMonth();
   const byMonth = Array.from({length:12}, (_,mi) => visits.filter(v => new Date(v.date+'T12:00:00').getMonth() === mi));
   const tallest = Math.max(3, ...byMonth.map(m => m.length));
   const blockH = Math.max(5, Math.floor((104 - 2*(tallest-1))/tallest));
   $('months').innerHTML = Array.from({length:12}, (_,mi) => {
     const inM = byMonth[mi];
     const h = blockH;
-    if (!inM.length) return '<div style="flex:1;border-bottom:1px solid rgba(255,255,255,.1)"></div>';
+    if (!inM.length) return '<div style="flex:1;border-bottom:1px solid var(--hair)"></div>';
     return '<div style="flex:1;display:flex;flex-direction:column;gap:2px;justify-content:flex-end">' +
       inM.map(v => '<div title="' + esc(v.location + ' · ' + fmt(v.date)) + '" style="height:' + h +
         'px;background:' + (COLOR[v.location]||'#999') + ';border-radius:3px"></div>').join('') + '</div>';
@@ -704,6 +785,14 @@ function render() {
         '%;background:' + (COLOR[v.location]||'#999') + '"></div>').join('') +
     '</div></div>').join('');
 
+  const maxPal = palRank.length ? palRank[0][1] : 1;
+  $('tally').innerHTML = palRank.map(([name,n],i) =>
+    '<button class="tallyrow" data-pal="' + esc(name) + '">' +
+      '<span class="hd" style="font-size:20px;line-height:1;width:20px;color:var(--mid)">' + (i+1) + '</span>' +
+      '<span style="width:64px;font-size:13.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(name) + '</span>' +
+      '<span class="track" style="height:11px"><div style="width:' + Math.round(n/maxPal*100) + '%;background:var(--ink)"></div></span>' +
+      '<span class="hd" style="width:26px;text-align:right;font-size:15px">' + n + '</span></button>').join('');
+
   $('palHeading').textContent = selectedPal ? selectedPal + ' · ' + pc[selectedPal] + ' bowls' : 'no pals yet';
   $('palVisits').innerHTML = !selectedPal ? '' :
     sorted.filter(v => palsOf(v).includes(selectedPal)).reverse().slice(0,6).map(v =>
@@ -742,7 +831,7 @@ function render() {
 
   $('upcomingSection').style.display = upcoming.length ? 'block' : 'none';
   $('upcomingList').innerHTML = upcoming.map(r =>
-    '<div style="border:1px solid var(--nv);background:rgba(224,180,95,.12);border-radius:10px;padding:14px;display:flex;align-items:center;justify-content:space-between">' +
+    '<div style="border:1px solid var(--nv);background:var(--upbg);border-radius:10px;padding:14px;display:flex;align-items:center;justify-content:space-between">' +
       '<div><div class="hd" style="font-size:18px;line-height:1.2;color:var(--nv)">' + esc(r.accepted_location || '') + '</div>' +
       '<div style="font-size:12.5px;color:var(--mid);margin-top:4px">' +
       (r.accepted_date ? fmt(r.accepted_date) : 'tbd') + ' · requested by ' + esc(r.name) + '</div></div>' +
@@ -767,7 +856,7 @@ function render() {
 
 function wireDynamic() {
   document.querySelectorAll('[data-visit]').forEach(b => b.onclick = () => openSheet(b.dataset.visit, b.hasAttribute('data-edit')));
-  document.querySelectorAll('#strips [data-pal]').forEach(b => b.onclick = () => { selectedPal = b.dataset.pal; render(); });
+  document.querySelectorAll('#strips [data-pal], #tally [data-pal]').forEach(b => b.onclick = () => { selectedPal = b.dataset.pal; render(); });
   document.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { galleryFilter = b.dataset.filter; render(); });
   document.querySelectorAll('[data-accept]').forEach(b => b.onclick = () => requireUnlock(() => acceptRequest(b.dataset.accept)));
   document.querySelectorAll('[data-dismiss]').forEach(b => b.onclick = () => requireUnlock(() => deleteRequest(b.dataset.dismiss, 'request dismissed')));
@@ -858,8 +947,13 @@ db.channel('all-changes')
   .on('postgres_changes', {event:'*', schema:'public', table:'requests'}, () => loadAll())
   .subscribe();
 
-form.date = todayISO();
-loadAll();
+form.date = defaultDate();
+$('fDate').value = form.date;
+renderForm();
+loadAll().then(() => { if (!$('logOverlay').contains(document.activeElement)) renderForm(); });
+
+// crossing the mobile/desktop breakpoint (resize, rotate): swap shop colors and redraw
+DESKTOP.addEventListener('change', () => { applyPalette(savedPalette()); render(); renderForm(); });
 
 /* ---------- palette tweaks (only with ?tweaks=1 in the URL) ---------- */
 if (new URLSearchParams(location.search).has('tweaks')) {
@@ -874,7 +968,7 @@ if (new URLSearchParams(location.search).has('tweaks')) {
   document.body.appendChild(panel);
 
   const current = () => SHOPS.map(s => s.color);
-  const persist = colors => { try { localStorage.setItem('soup-palette-dark', JSON.stringify(colors)); } catch (e) {} };
+  const persist = colors => { try { localStorage.setItem(paletteKey(), JSON.stringify(colors)); } catch (e) {} };
 
   function drawPanel() {
     panel.querySelector('#twPresets').innerHTML = Object.entries(PALETTES).map(([k,p]) =>

@@ -88,6 +88,7 @@
   #openLog .cap{color:var(--ink);white-space:nowrap}
   .logback{display:none}
   body:not(.owner) .own{display:none!important}
+  body.notHome .homeonly{display:none!important} /* requests + year switch: front page only */
   .acct{font-size:12px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
   #acctModal .modalbox{max-height:calc(100vh - 32px);overflow-y:auto}
   #acctModal .field{margin-bottom:8px}
@@ -146,7 +147,7 @@
   <div style="display:flex;align-items:baseline;justify-content:space-between;padding:24px 22px 0">
     <div>
       <a class="hd" id="homeLink" href="./" style="font-size:26px;line-height:1;color:inherit;text-decoration:none">soup series</a>
-      <span class="cap" style="margin-left:6px">'26</span>
+      <span class="cap homeonly" style="margin-left:6px">'26</span>
       <div id="whoLine" style="display:none;font-size:13px;color:var(--mid);margin-top:8px"></div>
     </div>
     <button class="acct" id="acctBtn">log in</button>
@@ -157,7 +158,7 @@
       <div style="font-size:13px;color:var(--mid);padding-bottom:6px" id="sSince">bowls in<br>2026</div>
       <div class="toggles">
         <button class="switch" id="danboToggle" role="switch" aria-checked="true">Danbo only<i></i></button>
-        <div class="seg" role="group">
+        <div class="seg homeonly" role="group">
           <button data-year="2026" aria-pressed="true">2026</button>
           <button data-year="all" aria-pressed="false">all time</button>
         </div>
@@ -217,7 +218,7 @@
     <div id="palVisits" style="display:flex;flex-direction:column;gap:9px"></div>
   </div>
   <div id="profilesSec" style="display:none;padding:18px 22px;border-top:1px solid var(--rule)">
-    <div class="cap" style="margin-bottom:12px">soup profiles</div>
+    <div class="cap" style="margin-bottom:12px">other soup profiles</div>
     <div id="profilesList" style="display:flex;flex-wrap:wrap;gap:6px"></div>
   </div>
 </section>
@@ -239,9 +240,9 @@
 <!-- REQUESTS -->
 <section id="requests" class="pagetop">
   <div class="sec" style="padding-top:24px">
-    <div class="hd" style="font-size:24px;line-height:1">requests</div>
+    <div class="hd" id="reqTitle" style="font-size:24px;line-height:1">requests</div>
   </div>
-  <div class="sec">
+  <div class="sec homeonly">
     <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px">
       <div class="cap" id="openCount">open · 0</div>
       <button id="askToggle" style="padding:9px 16px;border-radius:99px;background:var(--accent);color:var(--onaccent);font-size:13px;font-weight:500">+ ask for soup</button>
@@ -255,11 +256,11 @@
     </div>
     <div id="openList" style="display:flex;flex-direction:column;gap:10px"></div>
   </div>
-  <div class="sec" id="upcomingSection" style="display:none">
+  <div class="sec homeonly" id="upcomingSection" style="display:none">
     <div class="cap" style="margin-bottom:12px">upcoming</div>
     <div id="upcomingList" style="display:flex;flex-direction:column;gap:10px"></div>
   </div>
-  <div class="sec" id="oldReqSection" style="display:none">
+  <div class="sec homeonly" id="oldReqSection" style="display:none">
     <div style="display:flex;align-items:baseline;justify-content:space-between">
       <div class="cap" id="oldReqCount">past requests</div>
       <button id="oldReqToggle" aria-expanded="false" style="font-size:12px;color:var(--accent)">show</button>
@@ -284,7 +285,7 @@
   <button data-jump="friends"><span class="cap">friends</span></button>
   <button id="openLog"><span class="fab" aria-hidden="true">+</span><span class="cap">log a bowl</span></button>
   <button data-jump="gallery"><span class="cap">gallery</span></button>
-  <button data-jump="requests"><span class="cap">requests</span></button>
+  <button data-jump="requests"><span class="cap" id="reqNav">requests</span></button>
 </nav>
 
 <!-- LOG SHEET -->
@@ -439,7 +440,12 @@ function savedPalette() {
   return PALETTES.pastel.colors.slice();
 }
 applyPalette(savedPalette());
-const START = new Date('2026-01-01T12:00:00');
+// first day of the stats. front page: jan 1 2026. everyone else: the day they signed up (or an older bowl they've added)
+let startISO = '2026-01-01', START = new Date('2026-01-01T12:00:00');
+function setStart() {
+  if (!onHome() && who) startISO = visits.reduce((a, v) => v.date < a ? v.date : a, isoOf(new Date(who.created_at)));
+  START = new Date(startISO + 'T12:00:00');
+}
 
 let visits = [], requests = [];
 let form = {date:'', shop:'West 4th', pals:[], note:'', photoFile:null, photoPreview:null, extraPals:[]};
@@ -449,10 +455,9 @@ let galleryFilter = 'all', selectedPal = null, showAllPast = false, latestIdx = 
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const todayISO = () => { // local date, not UTC
-  const d = new Date();
-  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-};
+const isoOf = d => // local date, not UTC
+  d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const todayISO = () => isoOf(new Date());
 const fmt = (iso, opts) => new Date(iso+'T12:00:00').toLocaleDateString('en-CA', opts || {month:'short',day:'numeric'});
 const day = iso => fmt(iso).toLowerCase();
 // whose page this is, and who is logged in (rows from the profiles table)
@@ -461,6 +466,7 @@ const isOwner = () => !!(me && who && me.id === who.id);
 const onHome = () => legacy || !!(who && who.is_home);
 const ownerName = () => onHome() ? 'Eva' : null;   // on every front page visit, never shown as a soup pal
 const favPal = () => onHome() ? 'Thoby' : null;    // always offered first on the front page's log form
+const bowls = n => n + (n === 1 ? ' bowl' : ' bowls');
 const dots = (...parts) => parts.filter(Boolean).join(' · ');
 const palsOf = v => (Array.isArray(v.with) ? v.with : []).filter(p => p !== ownerName());
 const keyOf = v => (v.id != null ? v.id : v.date); // visits table may have no id column
@@ -470,19 +476,17 @@ let danboOnly = true, only2026 = true;
 const inView = v => !(danboOnly && v.location === 'Other') && !(only2026 && !v.date.startsWith('2026'));
 const viewVisits = () => visits.filter(inView);
 const knownShops = () => SHOPS.filter(s => !s.away || visits.some(v => v.location === s.name));
-const viewShops = () => SHOPS.filter(s => !s.away || viewVisits().some(v => v.location === s.name));
+const viewShops = () => SHOPS.filter(s => viewVisits().some(v => v.location === s.name));
 // three buttons per row, with a short last row stretched to fill
 const shopSpan = (i, n) => 'grid-column:span ' + (i < n - n % 3 ? 2 : 6 / (n % 3));
-$('danboToggle').onclick = () => {
-  danboOnly = !danboOnly;
-  $('danboToggle').setAttribute('aria-checked', danboOnly);
-  latestIdx = 0; render();
-};
-document.querySelectorAll('[data-year]').forEach(b => b.onclick = () => {
-  only2026 = b.dataset.year === '2026';
-  document.querySelectorAll('[data-year]').forEach(x => x.setAttribute('aria-pressed', x === b));
-  latestIdx = 0; render();
-});
+function setDanbo(on) { danboOnly = on; $('danboToggle').setAttribute('aria-checked', on); latestIdx = 0; }
+function setYear(y) {
+  only2026 = y === '2026';
+  document.querySelectorAll('[data-year]').forEach(x => x.setAttribute('aria-pressed', x.dataset.year === y));
+  latestIdx = 0;
+}
+$('danboToggle').onclick = () => { setDanbo(!danboOnly); render(); };
+document.querySelectorAll('[data-year]').forEach(b => b.onclick = () => { setYear(b.dataset.year); render(); });
 
 function endOfSpan() {
   let t = todayISO();
@@ -490,10 +494,13 @@ function endOfSpan() {
   if (only2026 && t > '2026-12-31') t = '2026-12-31';
   return new Date(t+'T12:00:00');
 }
-// months since jan 2026 (jan 2026 = 0, jan 2027 = 12)
-const monthIdx = d => (d.getFullYear() - 2026)*12 + d.getMonth();
+// months since the first month of the stats (that month = 0)
+const monthIdx = d => (d.getFullYear() - START.getFullYear())*12 + d.getMonth() - START.getMonth();
 // one year: a letter per month. longer: mark each january and july
-const monthLabel = (i, n) => n <= 12 ? 'jfmamjjasond'[i] : i % 12 === 0 ? "'" + (26 + i/12) : i % 12 === 6 ? 'jul' : '';
+const monthLabel = (i, n) => {
+  const abs = START.getMonth() + i, m = abs % 12;
+  return n <= 12 ? 'jfmamjjasond'[m] : m === 0 ? "'" + String(START.getFullYear() + abs/12).slice(2) : m === 6 ? 'jul' : '';
+};
 const labelAlign = n => n <= 12 ? 'text-align:center' : 'min-width:0;white-space:nowrap';
 function pct(iso) {
   const span = endOfSpan() - START;
@@ -511,7 +518,7 @@ function toast(msg) {
 
 /* ---------- accounts ---------- */
 const profileUrl = p => p.is_home ? location.pathname : location.pathname + '?u=' + encodeURIComponent(p.username);
-let authMode = 'login', newPublic = null, afterLogin = '';
+let authMode = 'login', newPublic = true, afterLogin = '';
 
 // the database enforces this too: only a page's owner can change it
 function requireOwner(fn) {
@@ -557,7 +564,6 @@ $('authForm').onsubmit = async e => {
   if (!username) return fail('enter your username');
   if (!password) return fail('enter your password');
   if (up && password.length < 8) return fail('password: at least 8 characters');
-  if (up && newPublic === null) return fail('pick who can see ur soup profile');
   const btn = $('authGo');
   btn.disabled = true;
   try {
@@ -612,7 +618,7 @@ $('pwForm').onsubmit = async e => {
 };
 $('meOut').onclick = async () => { await db.auth.signOut({scope:'local'}); location.href = location.pathname; };
 
-const PROFILE_COLS = 'id,username,is_public,is_home';
+const PROFILE_COLS = 'id,username,is_public,is_home,created_at';
 async function loadMe() {
   me = null;
   const {data} = await db.auth.getSession();
@@ -779,6 +785,9 @@ async function doSaveVisit() {
     });
     if (error) throw error;
     toast('bowl logged ✓');
+    // if the toggles would hide the new bowl, flip them so it shows
+    if (danboOnly && form.shop === 'Other') setDanbo(false);
+    if (only2026 && !form.date.startsWith('2026')) setYear('all');
     form = {date: todayISO(), shop:'West 4th', pals: favPal() ? [favPal()] : [], note:'', photoFile:null, photoPreview:null, extraPals: form.extraPals};
     closeLog();
     window.scrollTo({top:0, behavior:'smooth'});
@@ -881,6 +890,17 @@ function shopCounts() {
   return m;
 }
 
+// timeline labels on a friend's page: first day, a few months between, today
+function profileTicks() {
+  const end = endOfSpan(), n = monthIdx(end), step = Math.max(1, Math.ceil(n/4)), mid = [];
+  for (let i = step; i <= n; i += step) mid.push(isoOf(new Date(START.getFullYear(), START.getMonth() + i, 1)));
+  const cap = (style, text) => '<span class="cap" style="position:absolute;' + style + '">' + text + '</span>';
+  return cap('left:0', day(startISO)) +
+    mid.filter(d => pct(d) > 20 && pct(d) < 80).map(d => cap('left:' + pct(d) + '%;transform:translateX(-50%)',
+      d.slice(5,7) === '01' ? "'" + d.slice(2,4) : fmt(d, {month:'short'}).toLowerCase())).join('') +
+    (isoOf(end) > startISO ? cap('right:0', day(isoOf(end))) : '');
+}
+
 /* ---------- render ---------- */
 function render() {
   if (galleryFilter !== 'all' && !viewShops().some(s => s.name === galleryFilter)) galleryFilter = 'all';
@@ -891,7 +911,8 @@ function render() {
   const weeks = Math.max(1, (endOfSpan() - START) / (7*864e5));
 
   $('sTotal').textContent = sorted.length;
-  $('sSince').innerHTML = only2026 ? 'bowls in<br>2026' : 'bowls since<br>jan 1 2026';
+  $('sSince').innerHTML = only2026 ? 'bowls in<br>2026' :
+    'bowls since<br>' + day(startISO).replace('.', '') + ' ' + startISO.slice(0,4);
   $('sBpw').textContent = sorted.length ? (sorted.length/weeks).toFixed(2) : '—';
   $('sShop').textContent = shopRank.length ? shopRank[0][0] : '—';
   $('sPal').textContent = palRank.length ? palRank[0][0] : '—';
@@ -906,7 +927,7 @@ function render() {
         'px;border-radius:50%;background:' + (COLOR[v.location]||'#999') + '"></button>';
     }).join('');
 
-  $('ticks').innerHTML =
+  $('ticks').innerHTML = !onHome() ? profileTicks() :
     '<span class="cap" style="position:absolute;left:0">jan</span>' +
     (endOfSpan().getFullYear() === 2026 ? ['2026-03-01','2026-05-01','2026-07-01'] :
       Array.from({length: endOfSpan().getFullYear()-2025}, (_,i) => [(2026+i)+'-01-01', (2026+i)+'-07-01']).flat()
@@ -950,7 +971,7 @@ function render() {
     return '<div class="row"><div style="width:74px;font-size:12.5px">' + esc(s.name) + '</div>' +
       '<div class="track"><div style="width:' + Math.round((n/maxShop)*100) + '%;background:' + s.color + '"></div></div>' +
       '<div class="hd" style="width:16px;text-align:right;font-size:13px">' + n + '</div></div>';
-  }).join('');
+  }).join('') || '<div style="font-size:13px;color:var(--mid)">no bowls yet</div>';
 
   // latest (browsable through the recent few)
   const recent = sorted.slice(-6).reverse();
@@ -988,7 +1009,7 @@ function render() {
         '%;background:' + (COLOR[v.location]||'#999') + '"></div>').join('') +
     '</div></div>').join('');
 
-  $('palHeading').textContent = selectedPal ? selectedPal + ' · ' + pc[selectedPal] + ' bowls' : 'no pals yet';
+  $('palHeading').textContent = selectedPal ? selectedPal + ' · ' + bowls(pc[selectedPal]) : 'no pals yet';
   $('palVisits').innerHTML = !selectedPal ? '' :
     sorted.filter(v => palsOf(v).includes(selectedPal)).reverse().slice(0,6).map(v =>
       '<button data-visit="' + esc(keyOf(v)) + '" class="row" style="width:100%;text-align:left">' +
@@ -999,9 +1020,10 @@ function render() {
   // gallery
   const withPhotos = sorted.filter(v => v.photo_url);
   const filtered = (galleryFilter === 'all' ? withPhotos : withPhotos.filter(v => v.location === galleryFilter)).slice().reverse();
-  $('galleryCount').textContent = filtered.length + ' bowls';
+  $('galleryCount').textContent = bowls(filtered.length);
   $('galleryFilters').innerHTML = [{n:'all',l:'all'}].concat(viewShops().map(s => ({n:s.name,l:s.name}))).map(f =>
     '<button class="pill' + (galleryFilter === f.n ? ' on' : '') + '" data-filter="' + esc(f.n) + '">' + esc(f.l) + '</button>').join('');
+  $('galleryFilters').style.display = viewShops().length ? 'flex' : 'none';
   $('galleryGrid').innerHTML = filtered.length ? filtered.map(v =>
     '<button data-visit="' + esc(keyOf(v)) + '" style="text-align:left;width:100%">' +
       '<div class="thumb" style="aspect-ratio:1"><img src="' + esc(v.photo_url) + '" alt=""></div><div class="row" style="gap:5px;margin-top:6px"><span class="dot" style="width:7px;height:7px;background:' +
@@ -1056,7 +1078,7 @@ function render() {
 
   const pastAll = sorted.slice().reverse();
   const pastShown = showAllPast ? pastAll : pastAll.slice(0,7);
-  $('pastCount').textContent = 'past visits · ' + sorted.length;
+  $('pastCount').textContent = onHome() ? 'past visits · ' + sorted.length : bowls(sorted.length);
   $('pastList').innerHTML = pastShown.map(v =>
     '<div class="listrow"><span class="dot" style="width:8px;height:8px;background:' + (COLOR[v.location]||'#999') + '"></span>' +
     '<button data-visit="' + esc(keyOf(v)) + '" data-edit style="flex:1;text-align:left">' +
@@ -1167,10 +1189,11 @@ async function loadAll() {
   const mine = q => legacy ? q : q.eq('user_id', who.id);
   const [v, r] = await Promise.all([
     mine(db.from('visits').select('*')).order('date', {ascending:true}),
-    mine(db.from('requests').select('*'))
+    onHome() ? mine(db.from('requests').select('*')) : {data: []}   // only the front page takes requests
   ]);
   if (v.error || r.error) { toast('error: ' + (v.error || r.error).message); return; }
   visits = v.data || [];
+  setStart();
   requests = r.data || [];
   render();
 }
@@ -1182,6 +1205,7 @@ db.channel('all-changes')
 
 async function start() {
   const params = new URLSearchParams(location.search), u = (params.get('u') || '').toLowerCase();
+  document.body.classList.toggle('notHome', !!u);
   await loadMe();
   const q = db.from('profiles').select(PROFILE_COLS);
   const res = await (u ? q.eq('username', u) : q.eq('is_home', true)).maybeSingle();
@@ -1193,15 +1217,20 @@ async function start() {
   document.body.classList.toggle('owner', isOwner());
   $('acctBtn').textContent = me ? me.username : 'log in';
   $('acctBtn').style.display = legacy ? 'none' : '';
+  document.body.classList.toggle('notHome', !onHome());
   if (!onHome()) {
+    setYear('all');
+    $('reqTitle').textContent = 'past visits'; $('reqNav').textContent = 'visits';
     $('whoLine').style.display = 'block';
     $('whoLine').textContent = who ? who.username : res.error ? "couldn't load this page" : "this profile is private or doesn't exist";
     if (who) document.title = who.username + ' · soup series';
-    if (!who) { $('askToggle').style.display = 'none'; render(); return; }
+    if (!who) { render(); return; }
   }
   form.date = todayISO();
   form.pals = favPal() ? [favPal()] : [];
   await loadAll();
+  // a page with nothing but 'Other' bowls shouldn't look empty
+  if (!onHome() && visits.length && !viewVisits().length) { setDanbo(false); render(); }
   if (params.has('log') && isOwner()) {
     openLog();
     history.replaceState(null, '', profileUrl(who));

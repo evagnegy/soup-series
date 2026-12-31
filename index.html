@@ -18,6 +18,7 @@
     --hatchA:#262418; --hatchB:#2e2b1d; --tintaccent:#1d3a31; --dash:rgba(255,255,255,.22);
     --accent:#5dcaa5; --onaccent:#12241d;
     --w4:#5DBE9C; --ms:#AE93D8; --kd:#87B4F0; --rb:#DC8E88; --nv:#E0B45F;
+    --ub:#B9CC6E; --yt:#E78FC0; --ot:#9A9588;
   }
   html{background:var(--desk);-webkit-text-size-adjust:100%}
   body{font-family:Karla,-apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);
@@ -85,6 +86,15 @@
   #openLog .fab{width:40px;height:40px;font-size:24px}
   #openLog .cap{color:var(--ink);white-space:nowrap}
   .logback{display:none}
+  .toggles{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+  .switch{display:flex;align-items:center;gap:8px;font-size:12.5px;white-space:nowrap}
+  .switch i{width:32px;height:18px;border-radius:99px;background:var(--track);border:1px solid var(--line);position:relative;flex:none;transition:background .15s}
+  .switch i::after{content:'';position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--mid);transition:transform .15s}
+  .switch[aria-checked="true"] i{background:var(--accent);border-color:var(--accent)}
+  .switch[aria-checked="true"] i::after{transform:translateX(14px);background:var(--onaccent)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:99px;padding:2px}
+  .seg button{padding:5px 10px;border-radius:99px;font-size:11.5px;line-height:1.2;color:var(--mid);white-space:nowrap}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 
   /* ===== DESKTOP: same content and colors, laid out in three columns ===== */
   @media (min-width:1024px){
@@ -131,9 +141,16 @@
     <div class="cap">'26</div>
   </div>
   <div class="sec" style="padding-top:26px">
-    <div style="display:flex;align-items:flex-end;gap:12px">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 12px">
       <div class="hd" id="sTotal" style="font-size:76px;line-height:.8">—</div>
-      <div style="font-size:13px;color:var(--mid);padding-bottom:6px">bowls since<br>jan 1 2026</div>
+      <div style="font-size:13px;color:var(--mid);padding-bottom:6px" id="sSince">bowls since<br>jan 1 2026</div>
+      <div class="toggles">
+        <button class="switch" id="danboToggle" role="switch" aria-checked="false">Danbo only<i></i></button>
+        <div class="seg" role="group">
+          <button data-year="2026" aria-pressed="false">2026</button>
+          <button data-year="all" aria-pressed="true">all time</button>
+        </div>
+      </div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,max-content);justify-content:start;gap:24px;margin-top:22px;align-items:start">
       <div><div class="cap" style="line-height:1.5;min-height:27px">bowls per<br>week (bpw)</div><div class="hd" id="sBpw" style="font-size:22px;line-height:22px;margin-top:6px">—</div></div>
@@ -256,7 +273,7 @@
   </div>
   <div style="padding:20px 22px">
     <div class="cap" style="margin-bottom:8px">when</div>
-    <input class="field" type="date" id="fDate" min="2026-01-01" max="2026-12-31">
+    <input class="field" type="date" id="fDate" min="2026-01-01">
 
     <div class="cap" style="margin:22px 0 8px">where</div>
     <div id="fShops" style="display:grid;grid-template-columns:repeat(6,1fr);gap:7px"></div>
@@ -292,6 +309,8 @@
       <div style="font-size:12.5px;color:var(--mid);margin-top:6px" id="sheetMeta"></div>
       <div style="font-size:12.5px;color:var(--mid);margin-top:4px;font-style:italic" id="sheetNote"></div>
       <div id="sheetEditWrap" style="margin-top:16px;display:none">
+        <div class="cap" style="margin-bottom:8px">where</div>
+        <div id="sheetShops" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px"></div>
         <label id="sheetPhotoBtn" class="pill" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">
           <input type="file" accept="image/*" id="sheetPhotoInput" hidden>
           <span id="sheetPhotoLabel">+ add photo</span>
@@ -329,17 +348,20 @@ const PASSWORD = 'soupcity';
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const PALETTES = {
-  pastel:   {label:'pastel',   colors:['#5DBE9C','#AE93D8','#87B4F0','#DC8E88','#E0B45F']},
-  original: {label:'original', colors:['#0f6e56','#6B3FA0','#185FA5','#A32D2D','#BA7517']},
-  chalk:    {label:'chalk',    colors:['#6FB79C','#B49FDA','#9DC0F2','#DB9C97','#E2C081']},
-  ink:      {label:'ink',      colors:['#2F6F5C','#5C4B8A','#4A7FC4','#9A5350','#A57A34']}
+  pastel:   {label:'pastel',   colors:['#5DBE9C','#AE93D8','#87B4F0','#DC8E88','#E0B45F','#B9CC6E','#E78FC0','#9A9588']},
+  original: {label:'original', colors:['#0f6e56','#6B3FA0','#185FA5','#A32D2D','#BA7517','#7A8C1F','#B8407F','#77736A']},
+  chalk:    {label:'chalk',    colors:['#6FB79C','#B49FDA','#9DC0F2','#DB9C97','#E2C081','#C6D48C','#EBABCF','#A8A498']},
+  ink:      {label:'ink',      colors:['#2F6F5C','#5C4B8A','#4A7FC4','#9A5350','#A57A34','#7F8C42','#A35583','#75716A']}
 };
 const SHOPS = [
   {name:'West 4th',   short:'west 4th',   var:'--w4'},
   {name:'Main St.',   short:'main st',    var:'--ms'},
   {name:'Kerrisdale', short:'kerrisdale', var:'--kd'},
   {name:'Robson',     short:'robson',     var:'--rb'},
-  {name:'North Van',  short:'north van',  var:'--nv'}
+  {name:'North Van',  short:'north van',  var:'--nv'},
+  {name:'UBC',        short:'ubc',        var:'--ub'},
+  {name:'Yaletown',   short:'yaletown',   var:'--yt'},
+  {name:'Other',      short:'other',      var:'--ot'}
 ];
 const COLOR = {};
 function applyPalette(colors) {
@@ -354,7 +376,7 @@ function savedPalette() {
     const raw = localStorage.getItem('soup-palette-dark');
     if (raw) {
       const p = JSON.parse(raw);
-      if (Array.isArray(p) && p.length === 5) return p;
+      if (Array.isArray(p) && p.length >= 5) return p.concat(PALETTES.pastel.colors.slice(p.length));
     }
   } catch (e) {}
   return PALETTES.pastel.colors.slice();
@@ -373,18 +395,40 @@ const todayISO = () => { // local date, not UTC
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 };
-// 2026 only: outside the year, the form starts on dec 31 2026
-const defaultDate = () => { const t = todayISO(); return t.startsWith('2026') ? t : '2026-12-31'; };
 const fmt = (iso, opts) => new Date(iso+'T12:00:00').toLocaleDateString('en-CA', opts || {month:'short',day:'numeric'});
 const day = iso => fmt(iso).toLowerCase();
 const OWNER = 'Eva'; // site owner — on every visit implicitly, never shown as a soup pal
 const palsOf = v => (Array.isArray(v.with) ? v.with : []).filter(p => p !== OWNER);
 const keyOf = v => (v.id != null ? v.id : v.date); // visits table may have no id column
 
+// what the toggles are showing
+let danboOnly = false, only2026 = false;
+const inView = v => !(danboOnly && v.location === 'Other') && !(only2026 && !v.date.startsWith('2026'));
+const viewVisits = () => visits.filter(inView);
+const viewShops = () => SHOPS.filter(s => !(danboOnly && s.name === 'Other'));
+$('danboToggle').onclick = () => {
+  danboOnly = !danboOnly;
+  $('danboToggle').setAttribute('aria-checked', danboOnly);
+  if (danboOnly && galleryFilter === 'Other') galleryFilter = 'all';
+  latestIdx = 0; render();
+};
+document.querySelectorAll('[data-year]').forEach(b => b.onclick = () => {
+  only2026 = b.dataset.year === '2026';
+  document.querySelectorAll('[data-year]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  latestIdx = 0; render();
+});
+
 function endOfSpan() {
-  const t = todayISO();
-  return new Date((t > '2026-12-31' ? '2026-12-31' : (t < '2026-01-01' ? '2026-01-01' : t))+'T12:00:00');
+  let t = todayISO();
+  if (t < '2026-01-01') t = '2026-01-01';
+  if (only2026 && t > '2026-12-31') t = '2026-12-31';
+  return new Date(t+'T12:00:00');
 }
+// months since jan 2026 (jan 2026 = 0, jan 2027 = 12)
+const monthIdx = d => (d.getFullYear() - 2026)*12 + d.getMonth();
+// one year: a letter per month. longer: mark each january and july
+const monthLabel = (i, n) => n <= 12 ? 'jfmamjjasond'[i] : i % 12 === 0 ? "'" + (26 + i/12) : i % 12 === 6 ? 'jul' : '';
+const labelAlign = n => n <= 12 ? 'text-align:center' : 'min-width:0;white-space:nowrap';
 function pct(iso) {
   const span = endOfSpan() - START;
   if (span <= 0) return 0;
@@ -440,7 +484,8 @@ window.addEventListener('scroll', syncNav, {passive:true});
 
 /* ---------- log sheet ---------- */
 function openLog() {
-  form.date = defaultDate();
+  form.date = todayISO();
+  $('fDate').max = form.date;
   $('fDate').value = form.date;
   renderForm();
   $('logOverlay').classList.add('open');
@@ -472,7 +517,7 @@ function knownPals() {
 function renderForm() {
   $('fShops').innerHTML = SHOPS.map((s,i) => {
     const on = form.shop === s.name;
-    const span = i < 3 ? 'grid-column:span 2' : 'grid-column:span 3';
+    const span = i < 6 ? 'grid-column:span 2' : 'grid-column:span 3';
     return '<button class="chip' + (on ? ' on' : '') + '" data-shop="' + esc(s.name) + '" style="' + span +
       (on ? ';background:' + s.color + ';border-color:' + s.color : '') + '">' + esc(s.name) + '</button>';
   }).join('');
@@ -543,7 +588,7 @@ function renderForm() {
 $('saveVisit').onclick = () => {
   const d = form.date;
   if (!d) { toast('pick a date'); return; }
-  if (!d.startsWith('2026')) { toast('2026 dates only'); return; }
+  if (d < '2026-01-01') { toast('jan 1 2026 or later'); return; }
   if (d > todayISO()) { toast("that hasn't happened yet !"); return; }
   if (!form.shop) { toast('pick a shop'); return; }
   requireUnlock(doSaveVisit);
@@ -568,7 +613,7 @@ async function doSaveVisit() {
     });
     if (error) throw error;
     toast('bowl logged ✓');
-    form = {date: defaultDate(), shop:'West 4th', pals:['Thoby'], note:'', photoFile:null, photoPreview:null, extraPals: form.extraPals};
+    form = {date: todayISO(), shop:'West 4th', pals:['Thoby'], note:'', photoFile:null, photoPreview:null, extraPals: form.extraPals};
     closeLog();
     window.scrollTo({top:0, behavior:'smooth'});
     await loadAll();
@@ -579,12 +624,26 @@ async function doSaveVisit() {
 }
 
 /* ---------- bowl sheet ---------- */
-let sheetVisit = null, sheetNewPhoto = null;
+let sheetVisit = null, sheetNewPhoto = null, sheetNewLoc = null;
+function renderSheetShops() {
+  const cur = sheetNewLoc || sheetVisit.location;
+  $('sheetShops').innerHTML = SHOPS.map(s =>
+    '<button class="pill" data-loc="' + esc(s.name) + '"' + (cur === s.name ?
+      ' style="background:' + s.color + ';border-color:' + s.color + ';color:var(--onaccent)"' : '') + '>' + esc(s.name) + '</button>').join('');
+  $('sheetShops').querySelectorAll('[data-loc]').forEach(b => b.onclick = () => {
+    sheetNewLoc = b.dataset.loc;
+    $('sheetLoc').textContent = sheetNewLoc;
+    $('sheetLoc').style.color = COLOR[sheetNewLoc];
+    $('sheetSave').style.display = 'block';
+    renderSheetShops();
+  });
+}
 
 function openSheet(id, canEdit) {
   const v = visits.find(x => String(keyOf(x)) === String(id));
   if (!v) return;
-  sheetVisit = v; sheetNewPhoto = null;
+  sheetVisit = v; sheetNewPhoto = null; sheetNewLoc = null;
+  renderSheetShops();
   $('sheetLoc').textContent = v.location;
   $('sheetLoc').style.color = COLOR[v.location] || 'var(--ink)';
   $('sheetMeta').textContent = fmt(v.date, {weekday:'short',month:'short',day:'numeric'}) + ' · ' + palsOf(v).join(', ');
@@ -621,6 +680,7 @@ $('sheetSave').onclick = () => requireUnlock(async () => {
   btn.disabled = true; btn.textContent = 'saving…';
   try {
     const patch = {note: $('sheetNoteInput').value.trim() || null};
+    if (sheetNewLoc) patch.location = sheetNewLoc;
     if (sheetNewPhoto) {
       const ext = (sheetNewPhoto.name.split('.').pop() || 'jpg').toLowerCase();
       const path = v.date + '-' + Date.now() + '.' + ext;
@@ -643,28 +703,29 @@ $('sheetDone').onclick = () => $('sheetWrap').classList.remove('open');
 $('sheetWrap').onclick = e => { if (e.target === $('sheetWrap')) $('sheetWrap').classList.remove('open'); };
 
 /* ---------- derived data ---------- */
-function sortedVisits() { return [...visits].sort((a,b) => a.date.localeCompare(b.date)); }
-function palCounts() {
+function sortedVisits() { return viewVisits().sort((a,b) => a.date.localeCompare(b.date)); }
+function palCounts(list = visits) {
   const m = {};
-  visits.forEach(v => palsOf(v).forEach(p => m[p] = (m[p]||0)+1));
+  list.forEach(v => palsOf(v).forEach(p => m[p] = (m[p]||0)+1));
   return m;
 }
 function shopCounts() {
   const m = {};
-  visits.forEach(v => m[v.location] = (m[v.location]||0)+1);
+  viewVisits().forEach(v => m[v.location] = (m[v.location]||0)+1);
   return m;
 }
 
 /* ---------- render ---------- */
 function render() {
   const sorted = sortedVisits();
-  const sc = shopCounts(), pc = palCounts();
+  const sc = shopCounts(), pc = palCounts(sorted);
   const shopRank = Object.entries(sc).sort((a,b) => b[1]-a[1]);
   const palRank = Object.entries(pc).sort((a,b) => b[1]-a[1]);
   const weeks = Math.max(1, (endOfSpan() - START) / (7*864e5));
 
-  $('sTotal').textContent = visits.length;
-  $('sBpw').textContent = visits.length ? (visits.length/weeks).toFixed(2) : '—';
+  $('sTotal').textContent = sorted.length;
+  $('sSince').innerHTML = only2026 ? 'bowls in<br>2026' : 'bowls since<br>jan 1 2026';
+  $('sBpw').textContent = sorted.length ? (sorted.length/weeks).toFixed(2) : '—';
   $('sShop').textContent = shopRank.length ? shopRank[0][0] : '—';
   $('sPal').textContent = palRank.length ? palRank[0][0] : '—';
 
@@ -680,17 +741,22 @@ function render() {
 
   $('ticks').innerHTML =
     '<span class="cap" style="position:absolute;left:0">jan</span>' +
-    ['2026-03-01','2026-05-01','2026-07-01'].filter(d => pct(d) > 4 && pct(d) < 94).map(d =>
+    (endOfSpan().getFullYear() === 2026 ? ['2026-03-01','2026-05-01','2026-07-01'] :
+      Array.from({length: endOfSpan().getFullYear()-2025}, (_,i) => [(2026+i)+'-01-01', (2026+i)+'-07-01']).flat()
+    ).filter(d => pct(d) > 4 && pct(d) < 92).map(d =>
       '<span class="cap" style="position:absolute;left:' + pct(d) + '%;transform:translateX(-50%)">' +
-      fmt(d, {month:'short'}).toLowerCase() + '</span>').join('') +
+      (d.endsWith('-01-01') ? "'" + d.slice(2,4) : fmt(d, {month:'short'}).toLowerCase()) + '</span>').join('') +
     '<span class="cap" style="position:absolute;right:0">' + endOfSpan().toLocaleDateString('en-CA', {month:'short'}).toLowerCase() + '</span>';
 
   // month stacks
-  const curMonth = endOfSpan().getMonth();
-  const byMonth = Array.from({length:12}, (_,mi) => visits.filter(v => new Date(v.date+'T12:00:00').getMonth() === mi));
+  const curMonth = monthIdx(endOfSpan());
+  const nMonths = (Math.floor(curMonth/12) + 1)*12;
+  const gap = nMonths > 12 ? 2 : 5;
+  $('months').style.gap = $('monthLabels').style.gap = gap + 'px';
+  const byMonth = Array.from({length:nMonths}, (_,mi) => sorted.filter(v => monthIdx(new Date(v.date+'T12:00:00')) === mi));
   const tallest = Math.max(3, ...byMonth.map(m => m.length));
   const blockH = Math.max(5, Math.floor((104 - 2*(tallest-1))/tallest));
-  $('months').innerHTML = Array.from({length:12}, (_,mi) => {
+  $('months').innerHTML = Array.from({length:nMonths}, (_,mi) => {
     const inM = byMonth[mi];
     const h = blockH;
     if (!inM.length) return '<div style="flex:1;border-bottom:1px solid rgba(255,255,255,.1)"></div>';
@@ -698,10 +764,10 @@ function render() {
       inM.map(v => '<div title="' + esc(v.location + ' · ' + fmt(v.date)) + '" style="height:' + h +
         'px;background:' + (COLOR[v.location]||'#999') + ';border-radius:3px"></div>').join('') + '</div>';
   }).join('');
-  $('monthLabels').innerHTML = 'jfmamjjasond'.split('').map((l,i) =>
-    '<span class="cap" style="flex:1;text-align:center' + (i > curMonth ? ';opacity:.35' : '') + '">' + l + '</span>').join('');
+  $('monthLabels').innerHTML = byMonth.map((_,i) =>
+    '<span class="cap" style="flex:1;' + labelAlign(nMonths) + (i > curMonth ? ';opacity:.35' : '') + '">' + monthLabel(i, nMonths) + '</span>').join('');
 
-  const legendHTML = size => SHOPS.map(s =>
+  const legendHTML = size => viewShops().map(s =>
     '<span class="cap" style="display:flex;align-items:center;gap:5px"><span class="dot" style="width:' + size +
     'px;height:' + size + 'px;background:' + s.color + '"></span>' + s.short + '</span>').join('');
   $('legend').innerHTML = legendHTML(8);
@@ -712,7 +778,7 @@ function render() {
   $('legend2').style.columnGap = '14px';
 
   const maxShop = shopRank.length ? shopRank[0][1] : 1;
-  $('shopBars').innerHTML = SHOPS.slice().sort((a,b) => (sc[b.name]||0) - (sc[a.name]||0)).map(s => {
+  $('shopBars').innerHTML = viewShops().sort((a,b) => (sc[b.name]||0) - (sc[a.name]||0)).map(s => {
     const n = sc[s.name] || 0;
     return '<div class="row"><div style="width:74px;font-size:12.5px">' + esc(s.name) + '</div>' +
       '<div class="track"><div style="width:' + Math.round((n/maxShop)*100) + '%;background:' + s.color + '"></div></div>' +
@@ -742,8 +808,8 @@ function render() {
 
   // friends
   if (!selectedPal || !pc[selectedPal]) selectedPal = palRank[0] ? palRank[0][0] : null;
-  $('stripMonths').innerHTML = 'jfmamjjasond'.split('').slice(0, curMonth+1).map(l =>
-    '<span class="cap" style="flex:1;text-align:center">' + l + '</span>').join('');
+  $('stripMonths').innerHTML = byMonth.slice(0, curMonth+1).map((_,i) =>
+    '<span class="cap" style="flex:1;' + labelAlign(curMonth+1) + '">' + monthLabel(i, curMonth+1) + '</span>').join('');
   $('stripMonths').style.marginLeft = '72px';
   $('legend2').style.marginLeft = '72px';
   $('strips').innerHTML = palRank.map(([name]) =>
@@ -767,7 +833,7 @@ function render() {
   const withPhotos = sorted.filter(v => v.photo_url);
   const filtered = (galleryFilter === 'all' ? withPhotos : withPhotos.filter(v => v.location === galleryFilter)).slice().reverse();
   $('galleryCount').textContent = filtered.length + ' bowls';
-  $('galleryFilters').innerHTML = [{n:'all',l:'all'}].concat(SHOPS.map(s => ({n:s.name,l:s.name}))).map(f =>
+  $('galleryFilters').innerHTML = [{n:'all',l:'all'}].concat(viewShops().map(s => ({n:s.name,l:s.name}))).map(f =>
     '<button class="pill' + (galleryFilter === f.n ? ' on' : '') + '" data-filter="' + esc(f.n) + '">' + esc(f.l) + '</button>').join('');
   $('galleryGrid').innerHTML = filtered.length ? filtered.map(v =>
     '<button data-visit="' + esc(keyOf(v)) + '" style="text-align:left;width:100%">' +
@@ -801,7 +867,7 @@ function render() {
 
   const pastAll = sorted.slice().reverse();
   const pastShown = showAllPast ? pastAll : pastAll.slice(0,7);
-  $('pastCount').textContent = 'past visits · ' + visits.length;
+  $('pastCount').textContent = 'past visits · ' + sorted.length;
   $('pastList').innerHTML = pastShown.map(v =>
     '<div class="listrow"><span class="dot" style="width:8px;height:8px;background:' + (COLOR[v.location]||'#999') + '"></span>' +
     '<button data-visit="' + esc(keyOf(v)) + '" data-edit style="flex:1;text-align:left">' +
@@ -867,7 +933,7 @@ $('askToggle').onclick = () => {
 };
 function renderAskShops() {
   $('askShops').innerHTML = SHOPS.map((s,i) =>
-    '<button class="pill" data-ask="' + esc(s.name) + '" style="' + (i < 3 ? 'grid-column:span 2' : 'grid-column:span 3') +
+    '<button class="pill" data-ask="' + esc(s.name) + '" style="' + (i < 6 ? 'grid-column:span 2' : 'grid-column:span 3') +
     (askShops.includes(s.name) ? ';background:' + s.color + ';color:var(--onaccent);border-color:' + s.color : '') +
     '">' + esc(s.name) + '</button>').join('');
   $('askShops').querySelectorAll('[data-ask]').forEach(b => b.onclick = () => {
@@ -909,7 +975,7 @@ db.channel('all-changes')
   .on('postgres_changes', {event:'*', schema:'public', table:'requests'}, () => loadAll())
   .subscribe();
 
-form.date = defaultDate();
+form.date = todayISO();
 loadAll();
 
 /* ---------- palette tweaks (only with ?tweaks=1 in the URL) ---------- */

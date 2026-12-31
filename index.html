@@ -44,7 +44,7 @@
   .thumb img{width:100%;height:100%;object-fit:cover;display:block}
   .btn{width:100%;padding:14px;border-radius:10px;background:var(--accent);color:var(--onaccent);font-weight:500;font-size:15px}
   .btn.ghost{background:var(--card);font-weight:400;border:1px solid var(--line);color:var(--ink);width:auto;padding:14px 18px}
-  nav{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;height:68px;
+  nav{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;height:calc(68px + env(safe-area-inset-bottom));
     padding:0 18px calc(0px + env(safe-area-inset-bottom));background:var(--nav);border-top:1px solid var(--rule);
     display:flex;align-items:center;justify-content:space-around;z-index:30}
   nav button{display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -82,6 +82,8 @@
   .strip div{position:absolute;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%}
   .listrow{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--rule)}
   .del{font:500 9px/1 'JetBrains Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:#e08a84}
+  #openLog .fab{width:40px;height:40px;font-size:24px}
+  #openLog .cap{color:var(--ink);white-space:nowrap}
   .logback{display:none}
 
   /* ===== DESKTOP: same content and colors, laid out in three columns ===== */
@@ -97,7 +99,10 @@
     /* only the + button stays; everything the nav jumps to is on screen */
     nav{width:fit-content;bottom:24px;padding:0;height:auto;background:none;border:none}
     nav [data-jump]{display:none}
-    .fab{width:56px;height:56px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+    #openLog{flex-direction:row;gap:9px;padding:13px 22px 13px 18px;border-radius:99px;background:var(--accent);
+      color:var(--onaccent);box-shadow:0 6px 24px rgba(0,0,0,.5)}
+    #openLog .fab{width:auto;height:auto;background:none;line-height:20px}
+    #openLog .cap{font:500 15px/20px Karla,sans-serif;letter-spacing:0;text-transform:none;color:inherit}
     /* log a bowl: popup */
     .overlay{inset:0;margin:auto;width:460px;max-width:none;height:fit-content;max-height:calc(100vh - 48px);
       border:1px solid var(--line);border-radius:16px;padding-bottom:8px}
@@ -238,7 +243,7 @@
 <nav>
   <button data-jump="home" aria-current="true"><span class="cap">home</span></button>
   <button data-jump="friends"><span class="cap">friends</span></button>
-  <button class="fab" id="openLog" aria-label="log a bowl">+</button>
+  <button id="openLog"><span class="fab" aria-hidden="true">+</span><span class="cap">log a bowl</span></button>
   <button data-jump="gallery"><span class="cap">gallery</span></button>
   <button data-jump="requests"><span class="cap">requests</span></button>
 </nav>

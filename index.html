@@ -865,7 +865,7 @@ function render() {
   const isPast = r => r.accepted === true && r.accepted_date && r.accepted_date < todayISO();
   const open = requests.filter(r => !r.accepted && !isDismissed(r));
   const upcoming = requests.filter(r => r.accepted === true && !isPast(r));
-  const oldReqs = requests.filter(r => isDismissed(r) || isPast(r)).reverse();
+  const oldReqs = requests.filter(r => isDismissed(r) || r.accepted === true).reverse();
   $('openCount').textContent = 'open · ' + open.length;
   $('openList').innerHTML = open.length ? open.map(r =>
     '<div style="border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card)">' +
@@ -899,7 +899,7 @@ function render() {
         (gone ? esc(r.dates) + '<br>' + esc(r.locations) : esc(r.accepted_location || r.locations)) + '</div>' +
       (r.message ? '<div style="font-size:11.5px;color:var(--mid);margin-top:2px;font-style:italic">"' + esc(r.message) + '"</div>' : '') +
       '</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;padding-top:4px">' +
-      '<span class="cap">' + (gone ? 'dismissed' : 'accepted · ' + day(r.accepted_date)) + '</span>' +
+      '<span class="cap">' + (gone ? 'dismissed' : 'accepted · ' + (r.accepted_date ? day(r.accepted_date) : 'tbd')) + '</span>' +
       '<span style="display:flex;gap:12px">' +
         (gone ? '<button class="cap" data-reopen="' + esc(r.id) + '" style="color:var(--accent)">reopen</button>' : '') +
         '<button class="del" data-delreq="' + esc(r.id) + '">del</button></span></div></div>';

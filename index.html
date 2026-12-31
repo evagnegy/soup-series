@@ -87,6 +87,12 @@
   #openLog .fab{width:40px;height:40px;font-size:24px}
   #openLog .cap{color:var(--ink);white-space:nowrap}
   .logback{display:none}
+  body:not(.owner) .own{display:none!important}
+  .acct{font-size:12px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+  #acctModal .modalbox{max-height:calc(100vh - 32px);overflow-y:auto}
+  #acctModal .field{margin-bottom:8px}
+  #acctModal .seg button{flex:1;padding:7px 10px}
+  .link{font-size:12px;color:var(--accent)}
   .toggles{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
   .switch{display:flex;align-items:center;gap:8px;font-size:12.5px;white-space:nowrap}
   .switch i{width:32px;height:18px;border-radius:99px;background:var(--track);border:1px solid var(--line);position:relative;flex:none;transition:background .15s}
@@ -138,8 +144,12 @@
 <!-- HOME -->
 <section id="home">
   <div style="display:flex;align-items:baseline;justify-content:space-between;padding:24px 22px 0">
-    <div class="hd" style="font-size:26px;line-height:1">soup series</div>
-    <div class="cap">'26</div>
+    <div>
+      <a class="hd" id="homeLink" href="./" style="font-size:26px;line-height:1;color:inherit;text-decoration:none">soup series</a>
+      <span class="cap" style="margin-left:6px">'26</span>
+      <div id="whoLine" style="display:none;font-size:13px;color:var(--mid);margin-top:8px"></div>
+    </div>
+    <button class="acct" id="acctBtn">log in</button>
   </div>
   <div class="sec" style="padding-top:26px">
     <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 12px">
@@ -206,6 +216,10 @@
     <div class="cap" id="palHeading" style="margin-bottom:12px">—</div>
     <div id="palVisits" style="display:flex;flex-direction:column;gap:9px"></div>
   </div>
+  <div id="profilesSec" style="display:none;padding:18px 22px;border-top:1px solid var(--rule)">
+    <div class="cap" style="margin-bottom:12px">soup profiles</div>
+    <div id="profilesList" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+  </div>
 </section>
 
 </div>
@@ -233,10 +247,10 @@
       <button id="askToggle" style="padding:9px 16px;border-radius:99px;background:var(--accent);color:var(--onaccent);font-size:13px;font-weight:500">+ ask for soup</button>
     </div>
     <div id="askForm" style="display:none;border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card);margin-bottom:12px">
-      <input class="field" id="askName" placeholder="your name" style="margin-bottom:8px">
-      <input class="field" id="askDates" placeholder="when ya tryna go ??" style="margin-bottom:8px">
+      <input class="field" id="askName" maxlength="80" placeholder="your name" style="margin-bottom:8px">
+      <input class="field" id="askDates" maxlength="200" placeholder="when ya tryna go ??" style="margin-bottom:8px">
       <div id="askShops" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px"></div>
-      <input class="field" id="askMsg" placeholder="anything else (optional)" style="margin-bottom:10px">
+      <input class="field" id="askMsg" maxlength="500" placeholder="anything else (optional)" style="margin-bottom:10px">
       <button class="btn" id="askSend" style="padding:12px;font-size:14px">send request</button>
     </div>
     <div id="openList" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -333,16 +347,46 @@
   </div>
 </div>
 
-<!-- PASSWORD -->
-<div class="modal" id="pwModal">
+<!-- ACCOUNT -->
+<div class="modal" id="acctModal">
   <div class="modalbox">
-    <div class="cap" style="margin-bottom:8px">password</div>
-    <input class="field" type="password" id="pwInput" placeholder="enter password">
-    <div style="display:flex;gap:8px;margin-top:14px">
-      <button class="btn" id="pwGo" style="padding:12px;font-size:14px">enter</button>
-      <button class="btn ghost" id="pwCancel" style="padding:12px 16px;font-size:14px">cancel</button>
+    <form id="authForm">
+      <div class="seg" id="authTabs" style="margin-bottom:14px">
+        <button type="button" data-mode="login">log in</button>
+        <button type="button" data-mode="signup">sign up</button>
+      </div>
+      <input class="field" id="aUser" placeholder="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
+      <input class="field" id="aEmail" type="email" placeholder="email" autocomplete="email">
+      <input class="field" id="aPass" type="password" placeholder="password">
+      <div id="aPrivacy" style="margin:6px 0 4px">
+        <div class="cap" style="margin-bottom:8px">who can see my bowls</div>
+        <div class="seg"><button type="button" data-newpub="true">anyone</button><button type="button" data-newpub="false">only me</button></div>
+      </div>
+      <div id="authErr" role="alert" style="font-size:12px;color:#e08a84;margin-top:8px"></div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn" id="authGo" type="submit" style="padding:12px;font-size:14px">log in</button>
+        <button class="btn ghost" type="button" data-closeacct style="padding:12px 16px;font-size:14px">cancel</button>
+      </div>
+      <button type="button" class="link" id="aForgot" style="margin-top:14px">forgot password?</button>
+    </form>
+    <div id="mePanel" style="display:none">
+      <div class="hd" id="meName" style="font-size:22px;line-height:1.1"></div>
+      <div id="mePrivacy" style="margin-top:16px">
+        <div class="cap" style="margin-bottom:8px">who can see my bowls</div>
+        <div class="seg"><button data-setpub="true">anyone</button><button data-setpub="false">only me</button></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:18px">
+        <button class="link" id="meGo">my bowls</button>
+        <button class="link" id="meCopy">copy my link</button>
+        <button class="link" id="mePw">change password</button>
+        <button class="link" id="meOut">log out</button>
+      </div>
+      <form id="pwForm" style="display:none;margin-top:14px">
+        <input class="field" id="newPw" type="password" placeholder="new password" autocomplete="new-password">
+        <button class="btn" type="submit" style="padding:12px;font-size:14px;width:100%">save</button>
+      </form>
+      <button class="btn ghost" data-closeacct style="width:100%;padding:12px;font-size:14px;margin-top:18px">done</button>
     </div>
-    <div id="pwError" style="font-size:12px;color:#e08a84;margin-top:8px;display:none">incorrect password</div>
   </div>
 </div>
 
@@ -352,7 +396,8 @@
 const SUPABASE_URL = 'https://zfvtospevmrbrcudxxvg.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpmdnRvc3Bldm1yYnJjdWR4eHZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1NDM2MDAsImV4cCI6MjA5NTExOTYwMH0.54IObnaiKIo300im4aj8gRZiNohwIGhnbh8WxCwDUdU';
 const PHOTO_BUCKET = 'bowls';
-const PASSWORD = 'soupcity';
+// true once Supabase can send email to anyone (custom SMTP). until then you reset friends' passwords yourself
+const EMAIL_RESET = false;
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const PALETTES = {
@@ -398,8 +443,7 @@ applyPalette(savedPalette());
 const START = new Date('2026-01-01T12:00:00');
 
 let visits = [], requests = [];
-let unlocked = false, pendingAction = null;
-let form = {date:'', shop:'West 4th', pals:['Thoby'], note:'', photoFile:null, photoPreview:null, extraPals:[]};
+let form = {date:'', shop:'West 4th', pals:[], note:'', photoFile:null, photoPreview:null, extraPals:[]};
 const DISMISSED = 'dismissed';
 let showOldReqs = false;
 let galleryFilter = 'all', selectedPal = null, showAllPast = false, latestIdx = 0;
@@ -412,8 +456,14 @@ const todayISO = () => { // local date, not UTC
 };
 const fmt = (iso, opts) => new Date(iso+'T12:00:00').toLocaleDateString('en-CA', opts || {month:'short',day:'numeric'});
 const day = iso => fmt(iso).toLowerCase();
-const OWNER = 'Eva'; // site owner — on every visit implicitly, never shown as a soup pal
-const palsOf = v => (Array.isArray(v.with) ? v.with : []).filter(p => p !== OWNER);
+// whose page this is, and who is logged in (rows from the profiles table)
+let who = null, me = null, legacy = false;
+const isOwner = () => !!(me && who && me.id === who.id);
+const onHome = () => legacy || !!(who && who.is_home);
+const ownerName = () => onHome() ? 'Eva' : null;   // on every front page visit, never shown as a soup pal
+const favPal = () => onHome() ? 'Thoby' : null;    // always offered first on the front page's log form
+const dots = (...parts) => parts.filter(Boolean).join(' · ');
+const palsOf = v => (Array.isArray(v.with) ? v.with : []).filter(p => p !== ownerName());
 const keyOf = v => (v.id != null ? v.id : v.date); // visits table may have no id column
 
 // what the toggles are showing
@@ -460,27 +510,124 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
 }
 
-/* ---------- password gate ---------- */
-function requireUnlock(fn) {
-  if (unlocked) { fn(); return; }
-  pendingAction = fn;
-  $('pwInput').value = '';
-  $('pwError').style.display = 'none';
-  $('pwModal').classList.add('open');
-  setTimeout(() => $('pwInput').focus(), 80);
+/* ---------- accounts ---------- */
+const profileUrl = p => p.is_home ? location.pathname : location.pathname + '?u=' + encodeURIComponent(p.username);
+let authMode = 'login', newPublic = null, afterLogin = '';
+
+// the database enforces this too: only a page's owner can change it
+function requireOwner(fn) {
+  if (isOwner()) { fn(); return; }
+  if (legacy) { toast("logins aren't set up yet"); return; }
+  if (!me) openAccount('login'); else toast("this isn't your page");
 }
-$('pwGo').onclick = () => {
-  if ($('pwInput').value === PASSWORD) {
-    unlocked = true;
-    $('pwModal').classList.remove('open');
-    const fn = pendingAction; pendingAction = null;
-    if (fn) fn();
-  } else {
-    $('pwError').style.display = 'block';
-  }
+function openAccount(mode) {
+  const showMe = !!me;
+  $('authForm').style.display = showMe ? 'none' : 'block';
+  $('mePanel').style.display = showMe ? 'block' : 'none';
+  $('pwForm').style.display = mode === 'newpw' ? 'block' : 'none';
+  if (showMe) drawMe(); else setAuthMode(mode === 'signup' ? 'signup' : 'login');
+  $('acctModal').classList.add('open');
+  if (!showMe) setTimeout(() => $(authMode === 'signup' ? 'aUser' : 'aEmail').focus(), 80);
+  else if (mode === 'newpw') setTimeout(() => $('newPw').focus(), 80);
+}
+function closeAccount() { afterLogin = ''; $('acctModal').classList.remove('open'); }
+function setAuthMode(m) {
+  authMode = m;
+  const up = m === 'signup';
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  $('aUser').style.display = $('aPrivacy').style.display = up ? 'block' : 'none';
+  $('aForgot').style.display = up ? 'none' : 'block';
+  $('aPass').autocomplete = up ? 'new-password' : 'current-password';
+  $('authGo').textContent = up ? 'sign up' : 'log in';
+  $('authErr').textContent = '';
+  document.querySelectorAll('[data-newpub]').forEach(b => b.setAttribute('aria-pressed', b.dataset.newpub === String(newPublic)));
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setAuthMode(b.dataset.mode));
+document.querySelectorAll('[data-newpub]').forEach(b => b.onclick = () => { newPublic = b.dataset.newpub === 'true'; setAuthMode('signup'); });
+document.querySelectorAll('[data-closeacct]').forEach(b => b.onclick = closeAccount);
+$('acctModal').onclick = e => { if (e.target === $('acctModal')) closeAccount(); };
+$('acctBtn').onclick = () => openAccount('login');
+
+$('authForm').onsubmit = async e => {
+  e.preventDefault();
+  const fail = m => { $('authErr').textContent = m; };
+  const email = $('aEmail').value.trim(), password = $('aPass').value, username = $('aUser').value.trim().toLowerCase();
+  const up = authMode === 'signup';
+  fail('');
+  if (up && !/^[a-z0-9_]{2,20}$/.test(username)) return fail('username: 2 to 20 letters, numbers or _');
+  if (!email) return fail('enter your email');
+  if (!password) return fail('enter your password');
+  if (up && password.length < 8) return fail('password: at least 8 characters');
+  if (up && newPublic === null) return fail('pick who can see your bowls');
+  const btn = $('authGo');
+  btn.disabled = true;
+  try {
+    if (up) {
+      const free = await db.rpc('username_available', {name: username});
+      if (free.error) throw free.error;
+      if (!free.data) return fail('that username is taken');
+      const {data, error} = await db.auth.signUp({email, password, options: {
+        data: {username, is_public: newPublic}, emailRedirectTo: location.origin + location.pathname}});
+      if (error) throw error;
+      if (!data.session) return fail(data.user && data.user.identities && !data.user.identities.length
+        ? 'that email already has an account' : 'check your email to finish signing up');
+    } else {
+      const {error} = await db.auth.signInWithPassword({email, password});
+      if (error) throw error;
+    }
+    await loadMe();
+    if (!me) return fail('logged in, but no profile was found');
+    const url = profileUrl(me);
+    location.href = afterLogin ? url + (url.includes('?') ? '&' : '?') + afterLogin : url;
+  } catch (err) {
+    fail(err.message || String(err));
+  } finally { btn.disabled = false; }
 };
-$('pwInput').onkeydown = e => { if (e.key === 'Enter') $('pwGo').click(); };
-$('pwCancel').onclick = () => { pendingAction = null; $('pwModal').classList.remove('open'); };
+$('aForgot').onclick = async () => {
+  if (!EMAIL_RESET) { $('authErr').textContent = 'message eva and she can reset it'; return; }
+  const email = $('aEmail').value.trim();
+  if (!email) { $('authErr').textContent = 'enter your email first'; return; }
+  const {error} = await db.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+  $('authErr').textContent = error ? error.message : 'check your email for a reset link';
+};
+function drawMe() {
+  $('meName').textContent = me.username;
+  $('mePrivacy').style.display = me.is_home ? 'none' : 'block'; // the front page is always public
+  document.querySelectorAll('[data-setpub]').forEach(b => b.setAttribute('aria-pressed', b.dataset.setpub === String(me.is_public)));
+}
+document.querySelectorAll('[data-setpub]').forEach(b => b.onclick = async () => {
+  const is_public = b.dataset.setpub === 'true';
+  const {error} = await db.from('profiles').update({is_public}).eq('id', me.id);
+  if (error) { toast('error: ' + error.message); return; }
+  me.is_public = is_public;
+  drawMe(); toast(is_public ? 'anyone can see your bowls' : 'only you can see your bowls');
+  await loadAll();
+});
+$('meGo').onclick = () => { location.href = profileUrl(me); };
+$('meCopy').onclick = async () => {
+  const link = location.origin + profileUrl(me);
+  try { await navigator.clipboard.writeText(link); toast('link copied ✓'); } catch (e) { prompt('your link', link); }
+};
+$('mePw').onclick = () => openAccount('newpw');
+$('pwForm').onsubmit = async e => {
+  e.preventDefault();
+  if ($('newPw').value.length < 8) { toast('at least 8 characters'); return; }
+  const {error} = await db.auth.updateUser({password: $('newPw').value});
+  if (error) { toast('error: ' + error.message); return; }
+  $('newPw').value = ''; $('pwForm').style.display = 'none';
+  toast('password changed ✓');
+};
+$('meOut').onclick = async () => { await db.auth.signOut({scope:'local'}); location.href = location.pathname; };
+
+const PROFILE_COLS = 'id,username,is_public,is_home';
+async function loadMe() {
+  me = null;
+  const {data} = await db.auth.getSession();
+  const user = data && data.session && data.session.user;
+  if (!user) return;
+  const res = await db.from('profiles').select(PROFILE_COLS).eq('id', user.id).maybeSingle();
+  me = res.data || null;
+}
 
 /* ---------- nav: scroll + jump ---------- */
 const SECTIONS = ['home','friends','gallery','requests'];
@@ -508,7 +655,12 @@ function openLog() {
   $('logOverlay').classList.add('open');
 }
 function closeLog() { $('logOverlay').classList.remove('open'); }
-$('openLog').onclick = openLog;
+$('openLog').onclick = () => {
+  if (isOwner()) { openLog(); return; }
+  if (legacy) { toast("logins aren't set up yet"); return; }
+  if (me) { const url = profileUrl(me); location.href = url + (url.includes('?') ? '&' : '?') + 'log=1'; return; }
+  openAccount('login'); afterLogin = 'log=1';
+};
 $('closeLog').onclick = closeLog;
 $('cancelLog').onclick = closeLog;
 $('logBack').onclick = closeLog;
@@ -527,8 +679,8 @@ function knownPals() {
   const counts = palCounts();
   const names = Object.keys(counts).sort((a,b) => counts[b]-counts[a]);
   form.extraPals.forEach(p => { if (!names.includes(p)) names.push(p); });
-  if (!names.includes('Thoby')) names.unshift('Thoby');
-  return names.filter(p => p !== OWNER);
+  if (favPal() && !names.includes(favPal())) names.unshift(favPal());
+  return names.filter(p => p !== ownerName());
 }
 
 function renderForm() {
@@ -541,21 +693,22 @@ function renderForm() {
   $('fShops').querySelectorAll('[data-shop]').forEach(b =>
     b.onclick = () => { form.shop = b.dataset.shop; renderForm(); });
 
-  const others = form.pals.filter(p => p !== 'Thoby');
-  const thobyOn = form.pals.includes('Thoby');
+  const fav = favPal();
+  const others = form.pals.filter(p => p !== fav);
+  const favOn = form.pals.includes(fav);
   $('fPals').innerHTML =
-    '<button class="chip" data-pal="Thoby"' +
-      (thobyOn ? ' style="border-color:var(--accent);background:var(--tintaccent)"' : '') + '>Thoby' + (thobyOn ? ' ✓' : '') + '</button>' +
+    (fav ? '<button class="chip" data-pal="' + esc(fav) + '"' +
+      (favOn ? ' style="border-color:var(--accent);background:var(--tintaccent)"' : '') + '>' + esc(fav) + (favOn ? ' ✓' : '') + '</button>' : '') +
     others.map(p => '<button class="chip" data-drop="' + esc(p) + '" ' +
       'style="border-color:var(--accent);background:var(--tintaccent)">' + esc(p) + ' ×</button>').join('') +
     '<span style="display:flex;flex:1;min-width:130px;gap:7px">' +
       '<input class="field" id="palInput" list="palOptions" placeholder="add someone" autocomplete="off" style="flex:1;min-width:0;padding:8px 12px;font-size:13px">' +
-      '<datalist id="palOptions">' + knownPals().filter(p => p !== 'Thoby' && !form.pals.includes(p))
+      '<datalist id="palOptions">' + knownPals().filter(p => p !== fav && !form.pals.includes(p))
         .map(p => '<option value="' + esc(p) + '"></option>').join('') + '</datalist>' +
     '</span>';
 
-  $('fPals').querySelector('[data-pal]').onclick = () => {
-    form.pals = thobyOn ? form.pals.filter(x => x !== 'Thoby') : ['Thoby'].concat(form.pals);
+  if (fav) $('fPals').querySelector('[data-pal]').onclick = () => {
+    form.pals = favOn ? form.pals.filter(x => x !== fav) : [fav].concat(form.pals);
     renderForm();
   };
   $('fPals').querySelectorAll('[data-drop]').forEach(b => b.onclick = () => {
@@ -566,7 +719,7 @@ function renderForm() {
   const commitPal = () => {
     const n = palInput.value.trim();
     if (!n) return;
-    if (n !== OWNER && !form.pals.includes(n)) {
+    if (n !== ownerName() && !form.pals.includes(n)) {
       form.pals.push(n);
       if (!form.extraPals.includes(n)) form.extraPals.push(n);
     }
@@ -608,8 +761,10 @@ $('saveVisit').onclick = () => {
   if (d < '2026-01-01') { toast('jan 1 2026 or later'); return; }
   if (d > todayISO()) { toast("that hasn't happened yet !"); return; }
   if (!form.shop) { toast('pick a shop'); return; }
-  requireUnlock(doSaveVisit);
+  requireOwner(doSaveVisit);
 };
+
+const photoPath = (date, ext) => me.id + '/' + date + '-' + crypto.randomUUID() + '.' + ext.replace(/[^a-z0-9]/g, '');
 
 async function doSaveVisit() {
   const btn = $('saveVisit');
@@ -618,19 +773,20 @@ async function doSaveVisit() {
   try {
     if (form.photoFile) {
       const ext = (form.photoFile.name.split('.').pop() || 'jpg').toLowerCase();
-      const path = form.date + '-' + Date.now() + '.' + ext;
+      const path = photoPath(form.date, ext);
       const up = await db.storage.from(PHOTO_BUCKET).upload(path, form.photoFile, {upsert:false});
       if (up.error) throw up.error;
       photo_url = db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
     }
     const {error} = await db.from('visits').insert({
       date: form.date, location: form.shop,
-      with: [OWNER].concat(form.pals.filter(p => p !== OWNER)),
+      with: (ownerName() ? [ownerName()] : []).concat(form.pals),
+      user_id: me.id,
       note: form.note || null, photo_url
     });
     if (error) throw error;
     toast('bowl logged ✓');
-    form = {date: todayISO(), shop:'West 4th', pals:['Thoby'], note:'', photoFile:null, photoPreview:null, extraPals: form.extraPals};
+    form = {date: todayISO(), shop:'West 4th', pals: favPal() ? [favPal()] : [], note:'', photoFile:null, photoPreview:null, extraPals: form.extraPals};
     closeLog();
     window.scrollTo({top:0, behavior:'smooth'});
     await loadAll();
@@ -663,7 +819,7 @@ function openSheet(id, canEdit) {
   renderSheetShops();
   $('sheetLoc').textContent = v.location;
   $('sheetLoc').style.color = COLOR[v.location] || 'var(--ink)';
-  $('sheetMeta').textContent = fmt(v.date, {weekday:'short',month:'short',day:'numeric'}) + ' · ' + palsOf(v).join(', ');
+  $('sheetMeta').textContent = dots(fmt(v.date, {weekday:'short',month:'short',day:'numeric'}), palsOf(v).join(', '));
   $('sheetNote').textContent = v.note ? '"' + v.note + '"' : '';
   $('sheetPhoto').innerHTML = v.photo_url
     ? '<img src="' + esc(v.photo_url) + '" alt="">'
@@ -690,7 +846,7 @@ $('sheetPhotoInput').onchange = e => {
 };
 $('sheetNoteInput').oninput = () => { $('sheetSave').style.display = 'block'; };
 
-$('sheetSave').onclick = () => requireUnlock(async () => {
+$('sheetSave').onclick = () => requireOwner(async () => {
   const v = sheetVisit;
   if (!v) return;
   const btn = $('sheetSave');
@@ -700,7 +856,7 @@ $('sheetSave').onclick = () => requireUnlock(async () => {
     if (sheetNewLoc) patch.location = sheetNewLoc;
     if (sheetNewPhoto) {
       const ext = (sheetNewPhoto.name.split('.').pop() || 'jpg').toLowerCase();
-      const path = v.date + '-' + Date.now() + '.' + ext;
+      const path = photoPath(v.date, ext);
       const up = await db.storage.from(PHOTO_BUCKET).upload(path, sheetNewPhoto, {upsert:false});
       if (up.error) throw up.error;
       patch.photo_url = db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
@@ -752,7 +908,7 @@ function render() {
   tl.innerHTML = '<div style="position:absolute;left:0;right:0;top:16px;height:1px;background:rgba(255,255,255,.14)"></div>' +
     sorted.map(v => {
       const r = 6;
-      return '<button data-visit="' + esc(keyOf(v)) + '" title="' + esc(v.location + ' · ' + fmt(v.date) + ' · ' + palsOf(v).join(', ')) + '" ' +
+      return '<button data-visit="' + esc(keyOf(v)) + '" title="' + esc(dots(v.location, fmt(v.date), palsOf(v).join(', '))) + '" ' +
         'style="position:absolute;left:' + pct(v.date) + '%;top:' + (16-r) + 'px;width:' + (r*2) + 'px;height:' + (r*2) +
         'px;border-radius:50%;background:' + (COLOR[v.location]||'#999') + '"></button>';
     }).join('');
@@ -820,7 +976,7 @@ function render() {
         (latest.photo_url ? '<img src="' + esc(latest.photo_url) + '" alt="">' : '<span class="cap">bowl<br>photo</span>') +
       '</div><div><div class="hd" style="font-size:19px;line-height:1.2;color:' + (COLOR[latest.location]||'var(--ink)') + '">' +
       esc(latest.location) + '</div><div style="font-size:12.5px;color:var(--mid);margin-top:4px">' +
-      fmt(latest.date) + ' · ' + esc(palsOf(latest).join(', ')) + '</div>' +
+      esc(dots(fmt(latest.date), palsOf(latest).join(', '))) + '</div>' +
       (latest.note ? '<div style="font-size:12.5px;color:var(--mid);margin-top:2px">' + esc(latest.note) + '</div>' : '') +
       '</div></button>';
 
@@ -872,7 +1028,7 @@ function render() {
       '<div style="font-size:15px;font-weight:500">' + esc(r.name) + '</div>' +
       '<div style="font-size:12.5px;color:var(--mid);margin-top:6px;line-height:1.6">' + esc(r.dates) + '<br>' + esc(r.locations) + '</div>' +
       (r.message ? '<div style="font-size:12.5px;color:var(--mid);margin-top:6px;font-style:italic">"' + esc(r.message) + '"</div>' : '') +
-      '<div style="display:flex;gap:8px;margin-top:14px">' +
+      '<div class="own" style="display:flex;gap:8px;margin-top:14px">' +
         '<button class="pill" data-accept="' + esc(r.id) + '" style="background:var(--accent);color:var(--onaccent);border-color:var(--accent);padding:8px 14px;font-size:12.5px">accept</button>' +
         '<button class="pill" data-dismiss="' + esc(r.id) + '" style="padding:8px 14px;font-size:12.5px">dismiss</button>' +
       '</div></div>').join('') :
@@ -884,7 +1040,7 @@ function render() {
       '<div><div class="hd" style="font-size:18px;line-height:1.2;color:var(--nv)">' + esc(r.accepted_location || '') + '</div>' +
       '<div style="font-size:12.5px;color:var(--mid);margin-top:4px">' +
       (r.accepted_date ? fmt(r.accepted_date) : 'tbd') + ' · requested by ' + esc(r.name) + '</div></div>' +
-      '<button class="cap" data-unfuture="' + esc(r.id) + '" style="color:var(--nv)">remove</button></div>').join('');
+      '<button class="cap own" data-unfuture="' + esc(r.id) + '" style="color:var(--nv)">remove</button></div>').join('');
 
   $('oldReqSection').style.display = oldReqs.length ? 'block' : 'none';
   $('oldReqCount').textContent = 'past requests · ' + oldReqs.length;
@@ -900,7 +1056,7 @@ function render() {
       (r.message ? '<div style="font-size:11.5px;color:var(--mid);margin-top:2px;font-style:italic">"' + esc(r.message) + '"</div>' : '') +
       '</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;padding-top:4px">' +
       '<span class="cap">' + (gone ? 'dismissed' : 'accepted · ' + (r.accepted_date ? day(r.accepted_date) : 'tbd')) + '</span>' +
-      '<span style="display:flex;gap:12px">' +
+      '<span class="own" style="display:flex;gap:12px">' +
         (gone ? '<button class="cap" data-reopen="' + esc(r.id) + '" style="color:var(--accent)">reopen</button>' : '') +
         '<button class="del" data-delreq="' + esc(r.id) + '">del</button></span></div></div>';
   }).join('');
@@ -914,7 +1070,7 @@ function render() {
       '<div style="font-size:13.5px;font-weight:500">' + esc(v.location) + '</div>' +
       '<div style="font-size:11.5px;color:var(--mid);margin-top:2px">' + esc(palsOf(v).join(', ')) + '</div></button>' +
     '<span class="cap">' + day(v.date) + '</span>' +
-    '<button class="del" data-delvisit="' + esc(keyOf(v)) + '">del</button></div>').join('') ||
+    '<button class="del own" data-delvisit="' + esc(keyOf(v)) + '">del</button></div>').join('') ||
     '<div style="font-size:13px;color:var(--mid)">no visits yet</div>';
   $('pastToggle').textContent = pastAll.length > 7 ? (showAllPast ? 'show fewer' : 'show all ' + pastAll.length) : '';
 
@@ -923,18 +1079,18 @@ function render() {
 }
 
 function wireDynamic() {
-  document.querySelectorAll('[data-visit]').forEach(b => b.onclick = () => openSheet(b.dataset.visit, b.hasAttribute('data-edit')));
+  document.querySelectorAll('[data-visit]').forEach(b => b.onclick = () => openSheet(b.dataset.visit, isOwner() && b.hasAttribute('data-edit')));
   document.querySelectorAll('#strips [data-pal]').forEach(b => b.onclick = () => { selectedPal = b.dataset.pal; render(); });
   document.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { galleryFilter = b.dataset.filter; render(); });
-  document.querySelectorAll('[data-accept]').forEach(b => b.onclick = () => requireUnlock(() => acceptRequest(b.dataset.accept)));
-  document.querySelectorAll('[data-dismiss]').forEach(b => b.onclick = () => requireUnlock(() => dismissRequest(b.dataset.dismiss, 'request dismissed')));
-  document.querySelectorAll('[data-unfuture]').forEach(b => b.onclick = () => requireUnlock(() => dismissRequest(b.dataset.unfuture, 'upcoming removed')));
-  document.querySelectorAll('[data-reopen]').forEach(b => b.onclick = () => requireUnlock(() => updateRequest(b.dataset.reopen, {accepted_location:null}, 'request reopened')));
-  document.querySelectorAll('[data-delreq]').forEach(b => b.onclick = () => requireUnlock(() => {
+  document.querySelectorAll('[data-accept]').forEach(b => b.onclick = () => requireOwner(() => acceptRequest(b.dataset.accept)));
+  document.querySelectorAll('[data-dismiss]').forEach(b => b.onclick = () => requireOwner(() => dismissRequest(b.dataset.dismiss, 'request dismissed')));
+  document.querySelectorAll('[data-unfuture]').forEach(b => b.onclick = () => requireOwner(() => dismissRequest(b.dataset.unfuture, 'upcoming removed')));
+  document.querySelectorAll('[data-reopen]').forEach(b => b.onclick = () => requireOwner(() => updateRequest(b.dataset.reopen, {accepted_location:null}, 'request reopened')));
+  document.querySelectorAll('[data-delreq]').forEach(b => b.onclick = () => requireOwner(() => {
     if (confirm('delete this request?')) deleteRequest(b.dataset.delreq, 'request deleted');
   }));
   $('oldReqToggle').onclick = () => { showOldReqs = !showOldReqs; render(); };
-  document.querySelectorAll('[data-delvisit]').forEach(b => b.onclick = () => requireUnlock(() => deleteVisit(b.dataset.delvisit)));
+  document.querySelectorAll('[data-delvisit]').forEach(b => b.onclick = () => requireOwner(() => deleteVisit(b.dataset.delvisit)));
   $('pastToggle').onclick = () => { showAllPast = !showAllPast; render(); };
 }
 
@@ -1002,7 +1158,7 @@ $('askSend').onclick = async () => {
   if (!askShops.length) { toast('pls pick a shop'); return; }
   const btn = $('askSend');
   btn.disabled = true; btn.textContent = 'sending…';
-  const {error} = await db.from('requests').insert({name, dates, locations: askShops.join(', '), message, accepted:false});
+  const {error} = await db.from('requests').insert({name, dates, locations: askShops.join(', '), message, accepted:false, ...(who ? {user_id: who.id} : {})});
   btn.disabled = false; btn.textContent = 'send request';
   if (error) { toast('error: ' + error.message); return; }
   toast('request sent ✓');
@@ -1014,10 +1170,13 @@ $('askSend').onclick = async () => {
 
 /* ---------- load ---------- */
 async function loadAll() {
+  if (!who && !legacy) return;
+  const mine = q => legacy ? q : q.eq('user_id', who.id);
   const [v, r] = await Promise.all([
-    db.from('visits').select('*').order('date', {ascending:true}),
-    db.from('requests').select('*')
+    mine(db.from('visits').select('*')).order('date', {ascending:true}),
+    mine(db.from('requests').select('*'))
   ]);
+  if (v.error || r.error) { toast('error: ' + (v.error || r.error).message); return; }
   visits = v.data || [];
   requests = r.data || [];
   render();
@@ -1028,8 +1187,44 @@ db.channel('all-changes')
   .on('postgres_changes', {event:'*', schema:'public', table:'requests'}, () => loadAll())
   .subscribe();
 
-form.date = todayISO();
-loadAll();
+async function start() {
+  const params = new URLSearchParams(location.search), u = (params.get('u') || '').toLowerCase();
+  await loadMe();
+  const q = db.from('profiles').select(PROFILE_COLS);
+  const res = await (u ? q.eq('username', u) : q.eq('is_home', true)).maybeSingle();
+  // profiles table not set up yet: keep showing the site as it was, read-only
+  legacy = !!(res.error && ['PGRST205','42P01'].includes(res.error.code));
+  if (res.error && !legacy) toast('error: ' + res.error.message);
+  who = res.data || null;
+
+  document.body.classList.toggle('owner', isOwner());
+  $('acctBtn').textContent = me ? me.username : 'log in';
+  $('acctBtn').style.display = legacy ? 'none' : '';
+  if (!onHome()) {
+    $('whoLine').style.display = 'block';
+    $('whoLine').textContent = who ? who.username : res.error ? "couldn't load this page" : "this profile is private or doesn't exist";
+    if (who) document.title = who.username + ' · soup series';
+    if (!who) { $('askToggle').style.display = 'none'; render(); return; }
+  }
+  form.date = todayISO();
+  form.pals = favPal() ? [favPal()] : [];
+  await loadAll();
+  if (params.has('log') && isOwner()) {
+    openLog();
+    history.replaceState(null, '', profileUrl(who));
+  }
+  if (legacy) return;
+  const all = await db.from('profiles').select(PROFILE_COLS).order('username').limit(100);
+  const others = (all.data || []).filter(p => p.id !== who.id);
+  $('profilesSec').style.display = others.length ? 'block' : 'none';
+  $('profilesList').innerHTML = others.map(p =>
+    '<a class="pill" style="text-decoration:none;color:inherit" href="' + esc(profileUrl(p)) + '">' + esc(p.username) + '</a>').join('');
+}
+// arriving from a password reset email
+db.auth.onAuthStateChange(event => {
+  if (event === 'PASSWORD_RECOVERY') setTimeout(async () => { if (!me) await loadMe(); openAccount('newpw'); }, 0);
+});
+start();
 
 /* ---------- palette tweaks (only with ?tweaks=1 in the URL) ---------- */
 if (new URLSearchParams(location.search).has('tweaks')) {

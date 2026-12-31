@@ -245,6 +245,13 @@
     <div class="cap" style="margin-bottom:12px">upcoming</div>
     <div id="upcomingList" style="display:flex;flex-direction:column;gap:10px"></div>
   </div>
+  <div class="sec" id="oldReqSection" style="display:none">
+    <div style="display:flex;align-items:baseline;justify-content:space-between">
+      <div class="cap" id="oldReqCount">past requests</div>
+      <button id="oldReqToggle" aria-expanded="false" style="font-size:12px;color:var(--accent)">show</button>
+    </div>
+    <div id="oldReqList" style="display:none;margin-top:6px"></div>
+  </div>
   <div style="padding:18px 22px">
     <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px">
       <div class="cap" id="pastCount">past visits</div>
@@ -393,6 +400,8 @@ const START = new Date('2026-01-01T12:00:00');
 let visits = [], requests = [];
 let unlocked = false, pendingAction = null;
 let form = {date:'', shop:'West 4th', pals:['Thoby'], note:'', photoFile:null, photoPreview:null, extraPals:[]};
+const DISMISSED = 'dismissed';
+let showOldReqs = false;
 let galleryFilter = 'all', selectedPal = null, showAllPast = false, latestIdx = 0;
 
 const $ = id => document.getElementById(id);
@@ -852,8 +861,11 @@ function render() {
     '<div style="grid-column:1/-1;font-size:13px;color:var(--mid)">no photos yet — add one when you log a bowl</div>';
 
   // requests
-  const open = requests.filter(r => !r.accepted);
-  const upcoming = requests.filter(r => r.accepted === true);
+  const isDismissed = r => !r.accepted && r.accepted_location === DISMISSED;
+  const isPast = r => r.accepted === true && r.accepted_date && r.accepted_date < todayISO();
+  const open = requests.filter(r => !r.accepted && !isDismissed(r));
+  const upcoming = requests.filter(r => r.accepted === true && !isPast(r));
+  const oldReqs = requests.filter(r => isDismissed(r) || isPast(r)).reverse();
   $('openCount').textContent = 'open · ' + open.length;
   $('openList').innerHTML = open.length ? open.map(r =>
     '<div style="border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card)">' +
@@ -873,6 +885,25 @@ function render() {
       '<div style="font-size:12.5px;color:var(--mid);margin-top:4px">' +
       (r.accepted_date ? fmt(r.accepted_date) : 'tbd') + ' · requested by ' + esc(r.name) + '</div></div>' +
       '<button class="cap" data-unfuture="' + esc(r.id) + '" style="color:var(--nv)">remove</button></div>').join('');
+
+  $('oldReqSection').style.display = oldReqs.length ? 'block' : 'none';
+  $('oldReqCount').textContent = 'past requests · ' + oldReqs.length;
+  $('oldReqToggle').textContent = showOldReqs ? 'hide' : 'show';
+  $('oldReqToggle').setAttribute('aria-expanded', showOldReqs);
+  $('oldReqList').style.display = showOldReqs ? 'block' : 'none';
+  $('oldReqList').innerHTML = oldReqs.map(r => {
+    const gone = isDismissed(r);
+    return '<div class="listrow" style="align-items:flex-start"><div style="flex:1;min-width:0;overflow-wrap:anywhere">' +
+      '<div style="font-size:13.5px;font-weight:500">' + esc(r.name) + '</div>' +
+      '<div style="font-size:11.5px;color:var(--mid);margin-top:2px;line-height:1.5">' +
+        (gone ? esc(r.dates) + '<br>' + esc(r.locations) : esc(r.accepted_location || r.locations)) + '</div>' +
+      (r.message ? '<div style="font-size:11.5px;color:var(--mid);margin-top:2px;font-style:italic">"' + esc(r.message) + '"</div>' : '') +
+      '</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;padding-top:4px">' +
+      '<span class="cap">' + (gone ? 'dismissed' : 'accepted · ' + day(r.accepted_date)) + '</span>' +
+      '<span style="display:flex;gap:12px">' +
+        (gone ? '<button class="cap" data-reopen="' + esc(r.id) + '" style="color:var(--accent)">reopen</button>' : '') +
+        '<button class="del" data-delreq="' + esc(r.id) + '">del</button></span></div></div>';
+  }).join('');
 
   const pastAll = sorted.slice().reverse();
   const pastShown = showAllPast ? pastAll : pastAll.slice(0,7);
@@ -896,8 +927,13 @@ function wireDynamic() {
   document.querySelectorAll('#strips [data-pal]').forEach(b => b.onclick = () => { selectedPal = b.dataset.pal; render(); });
   document.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { galleryFilter = b.dataset.filter; render(); });
   document.querySelectorAll('[data-accept]').forEach(b => b.onclick = () => requireUnlock(() => acceptRequest(b.dataset.accept)));
-  document.querySelectorAll('[data-dismiss]').forEach(b => b.onclick = () => requireUnlock(() => deleteRequest(b.dataset.dismiss, 'request dismissed')));
-  document.querySelectorAll('[data-unfuture]').forEach(b => b.onclick = () => requireUnlock(() => deleteRequest(b.dataset.unfuture, 'upcoming removed')));
+  document.querySelectorAll('[data-dismiss]').forEach(b => b.onclick = () => requireUnlock(() => dismissRequest(b.dataset.dismiss, 'request dismissed')));
+  document.querySelectorAll('[data-unfuture]').forEach(b => b.onclick = () => requireUnlock(() => dismissRequest(b.dataset.unfuture, 'upcoming removed')));
+  document.querySelectorAll('[data-reopen]').forEach(b => b.onclick = () => requireUnlock(() => updateRequest(b.dataset.reopen, {accepted_location:null}, 'request reopened')));
+  document.querySelectorAll('[data-delreq]').forEach(b => b.onclick = () => requireUnlock(() => {
+    if (confirm('delete this request?')) deleteRequest(b.dataset.delreq, 'request deleted');
+  }));
+  $('oldReqToggle').onclick = () => { showOldReqs = !showOldReqs; render(); };
   document.querySelectorAll('[data-delvisit]').forEach(b => b.onclick = () => requireUnlock(() => deleteVisit(b.dataset.delvisit)));
   $('pastToggle').onclick = () => { showAllPast = !showAllPast; render(); };
 }
@@ -913,6 +949,14 @@ async function acceptRequest(id) {
   const {error} = await db.from('requests').update({accepted:true, accepted_date:date, accepted_location:location}).eq('id', id);
   if (error) { toast('error: ' + error.message); return; }
   toast('visit confirmed ✓');
+  await loadAll();
+}
+// dismissed requests stay in the table: accepted = false, accepted_location = 'dismissed'
+const dismissRequest = (id, msg) => updateRequest(id, {accepted:false, accepted_date:null, accepted_location:DISMISSED}, msg);
+async function updateRequest(id, patch, msg) {
+  const {error} = await db.from('requests').update(patch).eq('id', id);
+  if (error) { toast('error: ' + error.message); return; }
+  toast(msg);
   await loadAll();
 }
 async function deleteRequest(id, msg) {

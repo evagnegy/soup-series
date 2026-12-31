@@ -144,12 +144,12 @@
   <div class="sec" style="padding-top:26px">
     <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 12px">
       <div class="hd" id="sTotal" style="font-size:76px;line-height:.8">—</div>
-      <div style="font-size:13px;color:var(--mid);padding-bottom:6px" id="sSince">bowls since<br>jan 1 2026</div>
+      <div style="font-size:13px;color:var(--mid);padding-bottom:6px" id="sSince">bowls in<br>2026</div>
       <div class="toggles">
-        <button class="switch" id="danboToggle" role="switch" aria-checked="false">Danbo only<i></i></button>
+        <button class="switch" id="danboToggle" role="switch" aria-checked="true">Danbo only<i></i></button>
         <div class="seg" role="group">
-          <button data-year="2026" aria-pressed="false">2026</button>
-          <button data-year="all" aria-pressed="true">all time</button>
+          <button data-year="2026" aria-pressed="true">2026</button>
+          <button data-year="all" aria-pressed="false">all time</button>
         </div>
       </div>
     </div>
@@ -408,7 +408,7 @@ const palsOf = v => (Array.isArray(v.with) ? v.with : []).filter(p => p !== OWNE
 const keyOf = v => (v.id != null ? v.id : v.date); // visits table may have no id column
 
 // what the toggles are showing
-let danboOnly = false, only2026 = false;
+let danboOnly = true, only2026 = true;
 const inView = v => !(danboOnly && v.location === 'Other') && !(only2026 && !v.date.startsWith('2026'));
 const viewVisits = () => visits.filter(inView);
 const knownShops = () => SHOPS.filter(s => !s.away || visits.some(v => v.location === s.name));
